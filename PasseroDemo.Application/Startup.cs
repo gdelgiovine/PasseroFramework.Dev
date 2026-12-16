@@ -37,67 +37,64 @@ namespace PasseroDemo.Application
 
             var microsoftConfigured = IsProviderConfigured(builder.Configuration, "Microsoft");
             var googleConfigured = IsProviderConfigured(builder.Configuration, "Google");
-            var oidcConfigured = microsoftConfigured || googleConfigured;
-            if (oidcConfigured)
+            // The secure cookie is required for JWT deep links even when OIDC is off.
+            builder.Services.AddAuthentication(options =>
             {
-                builder.Services.AddAuthentication(options =>
-                {
-                    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                })
-                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-                {
-                    options.Cookie.HttpOnly = true;
-                    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                    options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
-                    options.ExpireTimeSpan = TimeSpan.FromHours(8);
-                    options.SlidingExpiration = true;
-                });
+                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            })
+            .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+            {
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
+                options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                options.SlidingExpiration = true;
+            });
 
-                if (microsoftConfigured)
+            if (microsoftConfigured)
+            {
+                builder.Services.AddAuthentication().AddOpenIdConnect("Microsoft", options =>
                 {
-                    builder.Services.AddAuthentication().AddOpenIdConnect("Microsoft", options =>
+                    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.Authority = builder.Configuration["Authentication:Microsoft:Authority"] ?? "https://login.microsoftonline.com/common/v2.0";
+                    options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"];
+                    options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"];
+                    options.CallbackPath = builder.Configuration["Authentication:Microsoft:CallbackPath"] ?? "/signin-microsoft";
+                    options.ResponseType = "code";
+                    options.SaveTokens = false;
+                    options.GetClaimsFromUserInfoEndpoint = true;
+                    options.TokenValidationParameters.NameClaimType = "name";
+                    var allowedTenants = (builder.Configuration["Authentication:Microsoft:AllowedTenantIds"] ?? string.Empty)
+                        .Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    if (allowedTenants.Length > 0)
                     {
-                        options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                        options.Authority = builder.Configuration["Authentication:Microsoft:Authority"] ?? "https://login.microsoftonline.com/common/v2.0";
-                        options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"];
-                        options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"];
-                        options.CallbackPath = builder.Configuration["Authentication:Microsoft:CallbackPath"] ?? "/signin-microsoft";
-                        options.ResponseType = "code";
-                        options.SaveTokens = false;
-                        options.GetClaimsFromUserInfoEndpoint = true;
-                        options.TokenValidationParameters.NameClaimType = "name";
-                        var allowedTenants = (builder.Configuration["Authentication:Microsoft:AllowedTenantIds"] ?? string.Empty)
-                            .Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                        if (allowedTenants.Length > 0)
+                        options.TokenValidationParameters.IssuerValidator = (issuer, token, parameters) =>
                         {
-                            options.TokenValidationParameters.IssuerValidator = (issuer, token, parameters) =>
-                            {
-                                var tenantId = (token as System.IdentityModel.Tokens.Jwt.JwtSecurityToken)?.Claims
-                                    .FirstOrDefault(c => c.Type == "tid")?.Value;
-                                if (tenantId != null && allowedTenants.Contains(tenantId, StringComparer.OrdinalIgnoreCase))
-                                    return issuer;
-                                throw new Microsoft.IdentityModel.Tokens.SecurityTokenInvalidIssuerException("Tenant non autorizzato.");
-                            };
-                        }
-                    });
-                }
+                            var tenantId = (token as System.IdentityModel.Tokens.Jwt.JwtSecurityToken)?.Claims
+                                .FirstOrDefault(c => c.Type == "tid")?.Value;
+                            if (tenantId != null && allowedTenants.Contains(tenantId, StringComparer.OrdinalIgnoreCase))
+                                return issuer;
+                            throw new Microsoft.IdentityModel.Tokens.SecurityTokenInvalidIssuerException("Tenant non autorizzato.");
+                        };
+                    }
+                });
+            }
 
-                if (googleConfigured)
+            if (googleConfigured)
+            {
+                builder.Services.AddAuthentication().AddOpenIdConnect("Google", options =>
                 {
-                    builder.Services.AddAuthentication().AddOpenIdConnect("Google", options =>
-                    {
-                        options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                        options.Authority = "https://accounts.google.com";
-                        options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
-                        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
-                        options.CallbackPath = builder.Configuration["Authentication:Google:CallbackPath"] ?? "/signin-google";
-                        options.ResponseType = "code";
-                        options.SaveTokens = false;
-                        options.GetClaimsFromUserInfoEndpoint = true;
-                        options.TokenValidationParameters.NameClaimType = "name";
-                    });
-                }
+                    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.Authority = "https://accounts.google.com";
+                    options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
+                    options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+                    options.CallbackPath = builder.Configuration["Authentication:Google:CallbackPath"] ?? "/signin-google";
+                    options.ResponseType = "code";
+                    options.SaveTokens = false;
+                    options.GetClaimsFromUserInfoEndpoint = true;
+                    options.TokenValidationParameters.NameClaimType = "name";
+                });
             }
 
 
@@ -110,12 +107,11 @@ namespace PasseroDemo.Application
                 //Passero.Framework.HttpHelper.HttpContextHelper.CaptureToSession();
             }
 
-            if (oidcConfigured)
-                builder.Services.AddHttpContextAccessor();
+            builder.Services.AddHttpContextAccessor();
 
             var app = builder.Build();
 
-            if (oidcConfigured)
+            // Resolve authenticated users from the *current* HTTP request.
             {
                 var contextAccessor = app.Services.GetRequiredService<Microsoft.AspNetCore.Http.IHttpContextAccessor>();
                 Passero.Framework.Base.AuthenticatedSecuritySession.CurrentIdentityResolver = () =>
@@ -137,8 +133,7 @@ namespace PasseroDemo.Application
                 };
             }
 
-            if (oidcConfigured)
-                app.UseAuthentication();
+            app.UseAuthentication();
 
             if (microsoftConfigured)
                 app.MapGet("/auth/microsoft", () => Results.Challenge(
@@ -159,8 +154,13 @@ namespace PasseroDemo.Application
                  Audience = builder.Configuration["Jwt:Audience"] ?? string.Empty
              };
 
-             // Only REST requests are authenticated by JWT; this middleware
-             // runs before app.UseWisej() and does not write Wisej session state.
+             // JWT is handled independently of the application URL, rather
+             // than only through /JWTAUTH or /MYCMD command registrations.
+             // Authenticate before Wisej handles the unchanged requested path.
+             app.Use((context, next) =>
+                 JwtUrlAuthenticationMiddleware.HandleAsync(context, next, jwtOptions));
+
+             // REST APIs remain request-authenticated through the PreWisej router.
              customHandlers.AddJwtPreWisejHandler(jwtOptions);
              customHandlers["MYCMD"] = new JwtProtectedPreWisejCommandHandler(
                  new MyPreWisejCommandHandler("MYCMD"), jwtOptions);

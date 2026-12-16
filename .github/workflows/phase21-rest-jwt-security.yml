@@ -1,0 +1,49 @@
+name: Phase 21 REST JWT and generic authorization regression
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework.JwtAuthHandler/**'
+      - 'Passero.Framework.HttpHelper/PreWisejCommandRouter.cs'
+      - 'Passero.Framework/Passero.Framework.Base.SecurityComposition.cs'
+      - 'Passero.Framework/Passero.Framework.Base.Security.cs'
+      - 'Passero.Framework.Controls/ModelSecurityViewBinder.cs'
+      - 'PasseroDemo.Application/**'
+      - 'PasseroDemo.Views/frmAuthors.cs'
+      - 'tests/Passero.Framework.Model.Tests/**'
+      - '.github/workflows/phase21-rest-jwt-security.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase21-rest-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rest-security:
+    # Phase 22 has its own full offline test + 4-target build gate.
+    if: github.event_name != 'pull_request' || github.head_ref != 'audit/phase22-controls-safe-audit'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Focused stateless JWT and generic security tests
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --nologo --filter 'FullyQualifiedName~JwtRestApiAuthorizationTests|FullyQualifiedName~SecurityCompositionTests' --logger 'console;verbosity=normal' -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'Phase 21 security tests failed' }
+      - name: Verify real Wisej demo and API on all target frameworks
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+            dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --configuration Release --nologo -p:GeneratePackageOnBuild=false -p:WarningsAsErrors=NU1608
+            if ($LASTEXITCODE -ne 0) { throw "Phase 21 build failed for $tfm" }
+          }

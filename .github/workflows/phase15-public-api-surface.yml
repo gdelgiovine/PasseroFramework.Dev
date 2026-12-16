@@ -1,0 +1,45 @@
+name: Phase 15 multi-target public API surface
+
+# One independent self-hosted job, no push trigger, no SQL.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'tests/Passero.Framework.ApiSurfaceProbe/**'
+      - '.github/workflows/phase15-public-api-surface.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase15-apisurface-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-surface:
+    # Integrated audit replaces individual jobs on this one Draft PR only.
+    if: github.event_name != 'pull_request' || github.head_ref != 'audit/integration-f11-f16'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Build core multi-target artifacts without packaging
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48', 'net481', 'net8.0', 'net9.0', 'net10.0')) {
+            dotnet build Passero.Framework/Passero.Framework.csproj --framework $tfm --configuration Release --nologo -p:GeneratePackageOnBuild=false
+            if ($LASTEXITCODE -ne 0) { throw "Core build failed for $tfm" }
+          }
+      - name: Compare compiled public API metadata without assembly loading
+        shell: pwsh
+        run: |
+          # PowerShell script errors are terminating (ErrorActionPreference=Stop).
+          # Do not inspect stale LASTEXITCODE after a pure PowerShell script.
+          & ./tests/Passero.Framework.ApiSurfaceProbe/Compare-ApiSurface.ps1

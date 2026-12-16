@@ -1,0 +1,38 @@
+name: Phase 19 Wisej 4.1 session security
+
+# Runs for pull requests targeting master in the current repository.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework.Controls/BarcodeReader/SerialBarcodeReaderHub.cs'
+      - 'Passero.Framework.Controls/Properties/AssemblyInfo.cs'
+      - 'tests/Passero.Framework.Model.Tests/BarcodeSessionIsolationTests.cs'
+      - '.github/workflows/phase19-wisej-session-security.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase19-session-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  session-safety:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run only new session isolation regressions
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --nologo --filter 'FullyQualifiedName~BarcodeSessionIsolationTests' --logger 'console;verbosity=normal' -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'Barcode session isolation tests failed' }
+      - name: Verify Controls ABI on net48
+        shell: pwsh
+        run: |
+          dotnet build Passero.Framework.Controls/Passero.Framework.Controls.csproj --framework net48 --configuration Release --nologo -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'Wisej 4.1 Controls net48 compilation failed' }

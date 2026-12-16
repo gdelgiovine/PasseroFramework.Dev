@@ -399,6 +399,7 @@ namespace Passero.Framework.Base
     {
         private const string UserNameKey = "PASSERO_AUTHENTICATED_USER";
         private const string AuthenticationTypeKey = "PASSERO_AUTHENTICATION_TYPE";
+        private const string JwtExpiryTicksKey = "PASSERO_JWT_EXPIRY_UTC_TICKS";
         public static Func<AuthenticatedSecurityIdentity> CurrentIdentityResolver { get; set; }
 
         public static AuthenticatedSecurityIdentity Current
@@ -408,7 +409,17 @@ namespace Passero.Framework.Base
                 var userName = Wisej.Web.Application.Session[UserNameKey] as string;
                 var authenticationType = Wisej.Web.Application.Session[AuthenticationTypeKey] as string;
                 if (!string.IsNullOrWhiteSpace(userName) && !string.IsNullOrWhiteSpace(authenticationType))
+                {
+                    if (string.Equals(authenticationType, "JWT", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var expiryText = Wisej.Web.Application.Session[JwtExpiryTicksKey] as string;
+                        if (!long.TryParse(expiryText, System.Globalization.NumberStyles.None,
+                                System.Globalization.CultureInfo.InvariantCulture, out var expiryTicks) ||
+                            DateTime.UtcNow.Ticks >= expiryTicks)
+                            return null; // Prevent stale WebSocket session reauthentication.
+                    }
                     return new AuthenticatedSecurityIdentity(userName, authenticationType);
+                }
 
                 return CurrentIdentityResolver?.Invoke();
             }
@@ -421,12 +432,23 @@ namespace Passero.Framework.Base
 
             Wisej.Web.Application.Session[UserNameKey] = identity.UserName;
             Wisej.Web.Application.Session[AuthenticationTypeKey] = identity.AuthenticationType;
+            Wisej.Web.Application.Session.Remove(JwtExpiryTicksKey);
+        }
+
+        public static void SignIn(AuthenticatedSecurityIdentity identity, DateTimeOffset expiresUtc)
+        {
+            if (expiresUtc <= DateTimeOffset.UtcNow)
+                throw new ArgumentOutOfRangeException(nameof(expiresUtc), "The JWT has expired.");
+            SignIn(identity);
+            Wisej.Web.Application.Session[JwtExpiryTicksKey] =
+                expiresUtc.UtcDateTime.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
         public static void SignOut()
         {
             Wisej.Web.Application.Session.Remove(UserNameKey);
             Wisej.Web.Application.Session.Remove(AuthenticationTypeKey);
+            Wisej.Web.Application.Session.Remove(JwtExpiryTicksKey);
         }
     }
 

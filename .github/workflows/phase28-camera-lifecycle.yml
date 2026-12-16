@@ -1,0 +1,41 @@
+name: Phase 28 camera lifecycle and file ownership
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework.Controls/Imaging/CameraForm*'
+      - 'Passero.Framework.Controls/Imaging/CameraCaptureLifecycle.cs'
+      - 'Passero.Framework.Controls/Imaging/VideoImageAcquireForm*'
+      - 'tests/Passero.Framework.Model.Tests/Phase28CameraLifecycleTests.cs'
+      - '.github/workflows/phase28-camera-lifecycle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase28-camera-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  camera-lifecycle:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Require 45 offline camera regression cases
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'TestResults/phase28' | Out-Null
+          Remove-Item 'TestResults/phase28/camera.trx' -ErrorAction SilentlyContinue
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --nologo -p:GeneratePackageOnBuild=false --filter 'FullyQualifiedName~Phase28CameraLifecycleTests' --logger 'console;verbosity=normal' --logger 'trx;LogFileName=camera.trx' --results-directory TestResults/phase28
+          if ($LASTEXITCODE -ne 0) { throw 'Phase 28 camera regression failed' }
+          [xml]$trx = Get-Content 'TestResults/phase28/camera.trx' -Raw
+          $c = $trx.TestRun.ResultSummary.Counters
+          if (-not $c -or [int]$c.total -ne 45 -or [int]$c.passed -ne 45 -or [int]$c.failed -ne 0) { throw "Incomplete Phase 28 tests: total=$($c.total) passed=$($c.passed)" }
+          Write-Host "PASS: Phase 28 camera tests total=$($c.total) passed=$($c.passed)"
+          Write-Host 'Offline camera/file tests only; actual browser, webcam and recording are not certified.'

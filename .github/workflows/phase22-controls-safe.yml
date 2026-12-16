@@ -1,0 +1,74 @@
+name: Phase 22 Controls safe characterization
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework.Controls/DbLookUpTextBox/**'
+      - 'Passero.Framework.Controls/QBEForm/**'
+      - 'Passero.Framework.Controls/QueryBuilder/**'
+      - 'tests/Passero.Framework.Model.Tests/QueryBuilderDialectSqlTests.cs'
+      - 'tests/Passero.Framework.Model.Tests/QbeInitialSqlCompositionTests.cs'
+      - 'tests/Passero.Framework.DemoDb.ReadOnlyProbe/**'
+      - 'tests/Passero.Framework.Model.Tests/ControlsSqlSafetyTests.cs'
+      - 'tests/Passero.Framework.Model.Tests/Phase27ControlsRobustnessTests.cs'
+      - 'tests/Passero.Framework.Model.Tests/QbeRepositoryContractTests.cs'
+      - '.github/workflows/phase22-controls-safe.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase22-controls-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  controls-safe:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Full offline xUnit regressions including Controls characterization
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --nologo -p:GeneratePackageOnBuild=false -p:WarningsAsErrors=NU1608 --logger 'console;verbosity=normal'
+          if ($LASTEXITCODE -ne 0) { throw 'Controls/model regression failed' }
+      - name: Verify Phase 27 test discovery and results
+        if: github.head_ref == 'audit/phase27-controls-robustness' || github.head_ref == 'audit/integration-f24-f28'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'TestResults/phase27' | Out-Null
+          Remove-Item 'TestResults/phase27/controls.trx' -ErrorAction SilentlyContinue
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --no-build --nologo --filter 'FullyQualifiedName~Phase27ControlsRobustnessTests' --logger 'trx;LogFileName=controls.trx' --results-directory TestResults/phase27 -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'Phase 27 targeted regression failed' }
+          [xml]$trx = Get-Content 'TestResults/phase27/controls.trx' -Raw
+          $c = $trx.TestRun.ResultSummary.Counters
+          if (-not $c -or [int]$c.total -ne 24 -or [int]$c.passed -ne 24 -or [int]$c.failed -ne 0) { throw "Incomplete Phase 27 results: $($c.total)/$($c.passed)" }
+          Write-Host "PASS: Phase 27 targeted tests total=$($c.total) passed=$($c.passed)"
+      - name: Build real demo across five targets
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+            dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --configuration Release --nologo -p:GeneratePackageOnBuild=false -p:WarningsAsErrors=NU1608
+            if ($LASTEXITCODE -ne 0) { throw "Controls compatibility build failed for $tfm" }
+          }
+      - name: SQL Server Pubs LIVE read-only QBE (optional)
+        shell: pwsh
+        env:
+          PASSERO_DEMO_SQL_SERVER: ${{ vars.PASSERO_DEMO_SQL_SERVER }}
+          PASSERO_DEMO_TRUST_SERVER_CERTIFICATE: ${{ vars.PASSERO_DEMO_TRUST_SERVER_CERTIFICATE }}
+          PASSERO_DEMO_DB_CONNECTION_STRING: ${{ secrets.PASSERO_DEMO_DB_CONNECTION_STRING }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PASSERO_DEMO_SQL_SERVER) -and
+              [string]::IsNullOrWhiteSpace($env:PASSERO_DEMO_DB_CONNECTION_STRING)) {
+            Write-Host "SKIPPED: no authorized SQL Server Pubs connection configured. This is NOT a LIVE SQL Server PASS."
+          } else {
+            dotnet run --project tests/Passero.Framework.DemoDb.ReadOnlyProbe/Passero.Framework.DemoDb.ReadOnlyProbe.csproj --framework net8.0 --configuration Release --no-launch-profile
+            if ($LASTEXITCODE -ne 0) { throw "SQL Server read-only QBE live probe failed" }
+          }

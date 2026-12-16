@@ -1,0 +1,311 @@
+name: Phase 22 NuGet dependency audit
+
+# Dedicated self-hosted scan. External NuGet advisory data is required;
+# unlike the offline pre-merge gate, an unavailable audit feed is not a PASS.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/phase22-package-audit.yml'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - '**/*.csproj'
+      - '**/packages.config'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase22-packages-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  nuget-audit:
+    if: github.head_ref == 'audit/phase22-controls-safe-audit' || github.head_ref == 'audit/integration-f24-f28'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Audit direct and transitive NuGet packages with current advisories
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outDir = 'TestResults/package-audit'
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+          $vulnerable = [System.Collections.Generic.List[string]]::new()
+          $outdated = [System.Collections.Generic.List[string]]::new()
+          $incomplete = [System.Collections.Generic.List[string]]::new()
+          $counts = [System.Collections.Generic.List[string]]::new()
+          $resolved = [System.Collections.Generic.List[string]]::new()
+          $why = [System.Collections.Generic.List[string]]::new()
+          $floors = @{
+            'Microsoft.Bcl.Cryptography' = [version]'10.0.16'
+            'System.Text.Json' = [version]'10.0.16'
+            'Microsoft.AspNetCore.WebUtilities' = [version]'2.3.14'
+          }
+          $whyRoots = @{
+            'Passero.Framework' = @('Microsoft.Bcl.Cryptography','System.Text.Json')
+            'Passero.Framework.Jwt' = @('Microsoft.Bcl.Cryptography')
+            'Passero.Framework.HttpHelper' = @('Microsoft.AspNetCore.WebUtilities')
+          }
+
+          # NuGet ListPackageJsonRenderer writes 'frameworks' only when
+          # TargetFrameworkPackages.Count > 0. A project with only 'path'
+          # is a valid filtered no-match report, not a missing project.
+          # Require the requested project, version, sources and successful
+          # restore/audit; reject malformed data and every reported problem.
+          function Get-FilteredReportError($report, [string]$expectedPath, [string]$mode) {
+            if ($report -isnot [System.Collections.IDictionary] -or $report.version -ne 1 -or
+                $report.projects -isnot [array] -or $report.projects.Count -ne 1 -or
+                $report.sources -isnot [array] -or $report.sources.Count -eq 0) {
+              return 'invalid report header, sources or project count'
+            }
+            if ($report.Contains('problems')) {
+              if ($report.problems -isnot [array] -or $report.problems.Count -gt 0) {
+                return 'NuGet reported a problem; inspect the saved report'
+              }
+            }
+            $entry = $report.projects[0]
+            if ($entry -isnot [System.Collections.IDictionary] -or
+                [string]::IsNullOrWhiteSpace($entry.path)) { return 'missing project path' }
+            try {
+              $actualPath = [System.IO.Path]::GetFullPath($entry.path, (Get-Location).Path)
+              $wantedPath = [System.IO.Path]::GetFullPath($expectedPath, (Get-Location).Path)
+              if (-not [string]::Equals($actualPath, $wantedPath, [System.StringComparison]::OrdinalIgnoreCase)) {
+                return 'report project path mismatch'
+              }
+            } catch { return 'invalid project path' }
+
+            if (-not $entry.Contains('frameworks')) { return }
+            if ($entry.frameworks -isnot [array]) { return 'invalid frameworks array' }
+            foreach ($framework in $entry.frameworks) {
+              if ($framework -isnot [System.Collections.IDictionary] -or
+                  [string]::IsNullOrWhiteSpace($framework.framework)) { return 'invalid framework entry' }
+              foreach ($property in @('topLevelPackages','transitivePackages')) {
+                if (-not $framework.Contains($property)) { continue }
+                if ($framework[$property] -isnot [array]) { return 'invalid package array' }
+                foreach ($pkg in $framework[$property]) {
+                  if ($pkg -isnot [System.Collections.IDictionary] -or
+                      [string]::IsNullOrWhiteSpace($pkg.id) -or
+                      [string]::IsNullOrWhiteSpace($pkg.resolvedVersion)) { return 'invalid package identity' }
+                  if ($mode -eq 'vulnerable') {
+                    if ($pkg.vulnerabilities -isnot [array] -or $pkg.vulnerabilities.Count -eq 0) {
+                      return 'vulnerable package without advisory data'
+                    }
+                    foreach ($adv in $pkg.vulnerabilities) {
+                      if ($adv -isnot [System.Collections.IDictionary] -or
+                          $adv.severity -notin @('Low','Moderate','High','Critical') -or
+                          [string]::IsNullOrWhiteSpace($adv.advisoryurl)) { return 'invalid advisory entry' }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          # Regression fixtures for both valid no-match encodings, populated
+          # advisory reports, malformed arrays, wrong project and feed errors.
+          $fixturePath = Join-Path (Get-Location).Path 'AuditFixture.csproj'
+          $fixtures = @(
+            @{ Name='omitted-frameworks'; Valid=$true; Entry=@{path=$fixturePath} },
+            @{ Name='empty-frameworks'; Valid=$true; Entry=@{path=$fixturePath; frameworks=@()} },
+            @{ Name='populated-advisory'; Valid=$true; Entry=@{path=$fixturePath; frameworks=@(@{
+              framework='net481'; transitivePackages=@(@{id='Example';resolvedVersion='1.0.0';vulnerabilities=@(@{severity='High';advisoryurl='https://example.invalid/advisory'})})
+            })} },
+            @{ Name='invalid-frameworks'; Valid=$false; Entry=@{path=$fixturePath;frameworks='invalid'} },
+            @{ Name='wrong-project'; Valid=$false; Entry=@{path='Other.csproj'} },
+            @{ Name='missing-project'; Valid=$false; Entry=@{frameworks=@()} },
+            @{ Name='missing-advisory'; Valid=$false; Entry=@{path=$fixturePath;frameworks=@(@{
+              framework='net481';topLevelPackages=@(@{id='Example';resolvedVersion='1.0.0'})
+            })} }
+          )
+          foreach ($case in $fixtures) {
+            $inputReport = @{version=1;sources=@('https://example.invalid/v3/index.json');projects=@($case.Entry)} |
+              ConvertTo-Json -Depth 20 | ConvertFrom-Json -AsHashtable
+            $issue = Get-FilteredReportError $inputReport $fixturePath 'vulnerable'
+            if (($null -eq $issue) -ne $case.Valid) { throw "NuGet parser regression: $($case.Name): $issue" }
+            Write-Host "PASS: NuGet parser $($case.Name)"
+          }
+          $problemReport = @{version=1;sources=@('https://example.invalid/v3/index.json');projects=@(@{path=$fixturePath});problems=@(@{level='warning';text='NU1900'})} |
+            ConvertTo-Json -Depth 20 | ConvertFrom-Json -AsHashtable
+          if (-not (Get-FilteredReportError $problemReport $fixturePath 'vulnerable')) { throw 'NuGet parser accepted a report problem' }
+          Write-Host 'PASS: NuGet parser rejects report problems'
+
+          # Do not mutate PasseroFormGenerator, whose legacy packages.config
+          # cannot be inventoried with the SDK-style PackageReference command.
+          $projects = @(Get-ChildItem -Path . -Recurse -Filter '*.csproj' -File |
+            Where-Object { $_.FullName -notmatch '[\\/](bin|obj|PasseroFormGenerator)[\\/]' } |
+            Where-Object { (Get-Content $_.FullName -TotalCount 3 | Out-String) -match '<Project\s+Sdk=' } |
+            Sort-Object FullName)
+          Write-Host "AUDIT_PROJECT_COUNT=$($projects.Count)"
+          $expectedProjectCount = if ('${{ github.head_ref }}' -eq 'audit/integration-f24-f28') { 25 } else { 24 }
+          if ($projects.Count -lt $expectedProjectCount) { throw 'NuGet audit discovered unexpectedly few SDK projects.' }
+
+          foreach ($item in $projects) {
+            $project = Resolve-Path -Relative $item.FullName
+            Write-Host "AUDIT_PROJECT=$project"
+            $projectIncompleteBefore = $incomplete.Count
+            $restore = & dotnet restore $item.FullName --force-evaluate --verbosity minimal --nologo -p:NuGetAudit=true -p:NuGetAuditMode=all -p:GeneratePackageOnBuild=false 2>&1
+            if ($LASTEXITCODE -ne 0) {
+              $incomplete.Add("$project : restore failed")
+              continue
+            }
+            if (@($restore | Where-Object { "$_" -match 'NU1900|NU1905' }).Count -gt 0) {
+              $incomplete.Add("$project : audit feed unavailable or missing (NU1900/NU1905)")
+              continue
+            }
+
+            # Restore audit warnings must not be hidden by an empty filtered list.
+            foreach ($warning in @($restore | Where-Object { "$_" -match 'NU190[1-4]' })) {
+              $incomplete.Add("$project : restore reported a NuGet security advisory; inspect current feed")
+            }
+
+            # Inspect the actual restored target graphs, not just PackageReference declarations.
+            $assetsPath = Join-Path $item.DirectoryName 'obj/project.assets.json'
+            try {
+              $assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json
+              if (-not $assets.targets) { throw 'No target graphs in project.assets.json' }
+              # The 10.0.x and 2.3.x patches are floors for those release
+              # lines, not a requirement to migrate unrelated major versions.
+              # Every release line still undergoes the advisory scan below.
+              $rootTargets = @{}
+              foreach ($target in $assets.targets.PSObject.Properties) {
+                $tfm = ($target.Name -split '/', 2)[0]
+                $actual = @{}
+                foreach ($entry in $target.Value.PSObject.Properties) {
+                  $parts = $entry.Name -split '/', 2
+                  if ($parts.Count -ne 2 -or -not $floors.ContainsKey($parts[0])) { continue }
+                  $line = "$project | $($target.Name) | $($parts[0]) $($parts[1])"
+                  $resolved.Add($line)
+                  $v = [version]$parts[1]
+                  $floor = $floors[$parts[0]]
+                  $actual[$parts[0]] = $v
+                  if ($v.Major -eq $floor.Major -and $v.Minor -eq $floor.Minor -and $v -lt $floor) {
+                    $incomplete.Add("$line : below security floor for release line $floor")
+                  }
+                }
+                # Require the explicit pins in their intended root/TFM graphs.
+                $required = @()
+                if ($item.BaseName -eq 'Passero.Framework') {
+                  if ($tfm -in @('net48','net481','net8.0','net9.0')) { $required += 'Microsoft.Bcl.Cryptography' }
+                  if ($tfm -in @('net48','net481')) { $required += 'System.Text.Json' }
+                } elseif ($item.BaseName -eq 'Passero.Framework.Jwt' -and $tfm -in @('net48','net481','net8.0','net9.0','net10.0')) {
+                  $required += 'Microsoft.Bcl.Cryptography'
+                } elseif ($item.BaseName -eq 'Passero.Framework.HttpHelper' -and $tfm -in @('net48','net481','net8.0','net9.0','net10.0')) {
+                  $required += 'Microsoft.AspNetCore.WebUtilities'
+                }
+                foreach ($id in $required) {
+                  if (-not $actual.ContainsKey($id) -or $actual[$id] -lt $floors[$id]) {
+                    $incomplete.Add("$project | $($target.Name) : missing required pin $id >= $($floors[$id])")
+                  }
+                }
+                $rootTargets[$tfm] = $true
+              }
+              if ($whyRoots.ContainsKey($item.BaseName)) {
+                foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+                  if (-not $rootTargets.ContainsKey($tfm)) { $incomplete.Add("$project : missing target graph $tfm") }
+                }
+              }
+            } catch {
+              $incomplete.Add("$project : security package resolution inspection failed")
+            }
+            if ($whyRoots.ContainsKey($item.BaseName)) {
+              foreach ($id in $whyRoots[$item.BaseName]) {
+                $why.Add("=== $project : $id ===")
+                $diagnostic = & dotnet nuget why $item.FullName $id 2>&1
+                $whyExit = $LASTEXITCODE
+                foreach ($line in $diagnostic) { $why.Add("$line") }
+                if ($whyExit -ne 0) { $incomplete.Add("$project : dependency why failed for $id") }
+              }
+            }
+
+            foreach ($mode in @('vulnerable', 'outdated')) {
+              $args = @('list', $item.FullName, 'package', "--$mode", '--format', 'json', '--output-version', '1', '--no-restore')
+              if ($mode -eq 'vulnerable') { $args += '--include-transitive' }
+              $result = & dotnet @args 2>&1
+              if ($LASTEXITCODE -ne 0) {
+                $incomplete.Add("$project : $mode inventory failed")
+                continue
+              }
+              $raw = $result -join "`n"
+              if ($raw -match 'NU190[0-5]') {
+                $incomplete.Add("$project : $mode inventory audit feed warning")
+                continue
+              }
+              $first = $raw.IndexOf('{')
+              $last = $raw.LastIndexOf('}')
+              if ($first -lt 0 -or $last -le $first) {
+                $incomplete.Add("$project : $mode JSON missing")
+                continue
+              }
+              try { $parsed = $raw.Substring($first, $last - $first + 1) | ConvertFrom-Json -AsHashtable }
+              catch {
+                $incomplete.Add("$project : $mode JSON invalid")
+                continue
+              }
+              # Save the project/report payload even on schema failure, without
+              # command-line arguments or package source URLs.
+              @{version = $parsed.version; projects = $parsed.projects; problems = $parsed.problems} |
+                ConvertTo-Json -Depth 30 |
+                Set-Content -LiteralPath (Join-Path $outDir "$($item.BaseName)-$mode.json")
+              $issue = Get-FilteredReportError $parsed $item.FullName $mode
+              if ($issue) {
+                $incomplete.Add("$project : $mode $issue")
+                continue
+              }
+              if (-not $parsed.projects[0].Contains('frameworks') -or $parsed.projects[0].frameworks.Count -eq 0) {
+                Write-Host "AUDIT_NO_MATCHES $project | $mode"
+                continue
+              }
+              foreach ($entry in @($parsed.projects)) {
+                foreach ($framework in @($entry.frameworks)) {
+                  foreach ($pkg in @($framework.topLevelPackages) + @($framework.transitivePackages)) {
+                    if ($null -eq $pkg -or [string]::IsNullOrWhiteSpace($pkg.id)) { continue }
+                    $identity = "$project | $($framework.framework) | $($pkg.id) $($pkg.resolvedVersion)"
+                    if ($mode -eq 'vulnerable') {
+                      foreach ($adv in @($pkg.vulnerabilities)) {
+                        if ($null -eq $adv) { continue }
+                        $vulnerable.Add("$identity | $($adv.severity) | $($adv.advisoryurl)")
+                      }
+                    } elseif (![string]::IsNullOrWhiteSpace($pkg.latestVersion) -and
+                              $pkg.latestVersion -ne $pkg.resolvedVersion) {
+                      $outdated.Add("$identity -> $($pkg.latestVersion)")
+                    }
+                  }
+                }
+              }
+            }
+            if ($incomplete.Count -eq $projectIncompleteBefore) { $counts.Add($project) }
+          }
+
+          $vulnerable | Set-Content -Path "$outDir/vulnerable.txt"
+          $outdated | Set-Content -Path "$outDir/outdated.txt"
+          $incomplete | Set-Content -Path "$outDir/incomplete.txt"
+          $counts | Set-Content -Path "$outDir/projects-scanned.txt"
+          $resolved | Set-Content -Path "$outDir/security-resolved-versions.txt"
+          $why | Set-Content -Path "$outDir/security-dependency-why.txt"
+          foreach ($line in $resolved) { Write-Host "AUDIT_SECURITY_RESOLVED $line" }
+          Write-Host "AUDIT_SUMMARY projects=$($counts.Count)/$($projects.Count); vulnerabilities=$($vulnerable.Count); outdatedInstances=$($outdated.Count); incomplete=$($incomplete.Count)"
+          foreach ($line in $vulnerable) { Write-Host "AUDIT_VULNERABLE $line" }
+          foreach ($line in @($outdated | Select-Object -First 80)) { Write-Host "AUDIT_OUTDATED $line" }
+          foreach ($line in $incomplete) { Write-Host "AUDIT_INCOMPLETE $line" }
+          Write-Host 'AUDIT_SCOPE: SDK-style projects only; PasseroFormGenerator packages.config requires a separate legacy scan.'
+          if ($incomplete.Count -gt 0) { throw 'NuGet audit incomplete: missing scan results are not a clean bill of health.' }
+          if ($vulnerable.Count -gt 0) { throw 'NuGet advisory matches found. Review the saved inventory before merging.' }
+
+      - name: Upload NuGet vulnerability and outdated inventories
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase22-nuget-dependency-inventory
+          path: |
+            TestResults/package-audit/*.txt
+            TestResults/package-audit/*.json
+          if-no-files-found: warn

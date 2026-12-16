@@ -1,0 +1,49 @@
+name: Phase 16 reflection execution safety
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework/Passero.Framework.ReflectionHelper.cs'
+      - 'tests/Passero.Framework.Model.Tests/ReflectionExecutionSafetyTests.cs'
+      - 'tests/Passero.Framework.Model.Tests/ReflectionBindingAndCacheTests.cs'
+      - '.github/workflows/phase16-reflection-execution-safety.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase16-reflection-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reflection-safety:
+    # Integrated audit replaces individual jobs on this one Draft PR only.
+    if: github.event_name != 'pull_request' || github.head_ref != 'audit/integration-f11-f16'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Targeted reflection regressions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'TestResults/reflection' | Out-Null
+          Remove-Item 'TestResults/reflection/reflection.trx' -ErrorAction SilentlyContinue
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --filter 'FullyQualifiedName~ReflectionExecutionSafetyTests|FullyQualifiedName~ReflectionBindingAndCacheTests' --logger 'console;verbosity=normal' --logger 'trx;LogFileName=reflection.trx' --results-directory TestResults/reflection --nologo -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'Reflection safety/binding tests failed' }
+          [xml]$trx = Get-Content 'TestResults/reflection/reflection.trx' -Raw
+          $c = $trx.TestRun.ResultSummary.Counters
+          if (-not $c -or [int]$c.total -lt 19 -or [int]$c.passed -ne [int]$c.total -or [int]$c.failed -ne 0) {
+            throw "Incomplete reflection test results: total=$($c.total) passed=$($c.passed) failed=$($c.failed)"
+          }
+          Write-Host "PASS: reflection regressions total=$($c.total) passed=$($c.passed)"
+      - name: Check net48 core compatibility
+        shell: pwsh
+        run: |
+          dotnet build Passero.Framework/Passero.Framework.csproj --framework net48 --configuration Release --nologo -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'net48 core build failed' }

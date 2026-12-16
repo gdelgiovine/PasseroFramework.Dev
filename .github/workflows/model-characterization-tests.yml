@@ -1,0 +1,280 @@
+name: Model characterization tests
+
+# Auto-test branch updates on the self-hosted Windows runner. Keep manual runs
+# for an optional quick smoke. The PR smoke runs on new branches only, not
+# on the legacy auto-tested characterization branch.
+on:
+  push:
+    branches:
+      - test/model-runtime-characterization
+    paths:
+      - 'Passero.Framework/**'
+      - 'Passero.Framework.Controls/**'
+      - 'Passero.Framework.FRReports/**'
+      - 'Passero.Framework.SSRSReports/**'
+      - 'PasseroDemo.Application/**'
+      - 'PasseroDemo.Views/**'
+      - 'Directory.Build.targets'
+      - 'PasseroDemo.Models/**'
+      - 'Directory.Build.props'
+      - 'tests/Passero.Framework.Model.Tests/**'
+      - 'tests/Passero.Framework.Model.RuntimeProbe/**'
+      - 'tests/Passero.Framework.DemoDb.ReadOnlyProbe/**'
+      - 'tests/Passero.Framework.DemoDb.TransactionalWriteProbe/**'
+      - 'tests/Passero.Framework.Net48.DependencyProbe/**'
+      - '.github/workflows/model-characterization-tests.yml'
+  # Focused PR smoke on Windows self-hosted: only model-net8 runs;
+  # cross-target and SQL jobs remain opt-in via workflow_dispatch/full.
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'Passero.Framework/**'
+      - 'tests/Passero.Framework.Model.Tests/**'
+      - '.github/workflows/model-characterization-tests.yml'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'quick = .NET 8 smoke; full = cross-target / SQL checks (self-hosted Windows)'
+        required: true
+        type: choice
+        options:
+          - quick
+          - full
+        default: quick
+
+permissions:
+  contents: read
+
+# Cancel superseded branch runs to avoid wasting self-hosted capacity.
+concurrency:
+  group: model-characterization-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  model-net8:
+    # Both audit PRs use their dedicated single-job self-hosted gate.
+    if: github.event_name != 'pull_request' || (github.head_ref != 'audit/phase21-rest-jwt-generic-security' && github.head_ref != 'audit/integration-f11-f16' && github.head_ref != 'audit/phase22-controls-safe-audit' && github.head_ref != 'audit/phase24-secure-media-download')
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore runtime probe
+        run: dotnet restore tests/Passero.Framework.Model.RuntimeProbe/Passero.Framework.Model.RuntimeProbe.csproj
+      - name: Run 8 direct runtime assertions (nonzero exit on failure)
+        run: dotnet run --project tests/Passero.Framework.Model.RuntimeProbe/Passero.Framework.Model.RuntimeProbe.csproj --framework net8.0 --configuration Release --no-restore
+      - name: Restore xUnit test project
+        run: dotnet restore tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj
+      - name: Run xUnit characterization tests
+        run: dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --no-restore --configuration Release --logger "trx;LogFileName=model-net8.trx" --results-directory TestResults
+      - name: Reject zero discovered xUnit tests
+        shell: pwsh
+        run: |
+          [xml]$trx = Get-Content TestResults/model-net8.trx
+          $counters = $trx.TestRun.ResultSummary.Counters
+          if (-not $counters -or [int]$counters.total -eq 0) {
+            throw "xUnit reported zero discovered tests. A successful build is not a successful test execution."
+          }
+          Write-Host "xUnit discovered $($counters.total) tests; passed $($counters.passed); failed $($counters.failed)"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-net8-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
+  model-probe-other-runtimes:
+    if: github.event_name == 'push' || inputs.suite == 'full'
+    name: Model runtime probe (${{ matrix.tfm }})
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tfm: [net48, net481, net9.0, net10.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Execute Model runtime checks on target framework
+        run: dotnet run --project tests/Passero.Framework.Model.RuntimeProbe/Passero.Framework.Model.RuntimeProbe.csproj --framework ${{ matrix.tfm }} --configuration Release
+
+  framework-target-build:
+    if: github.event_name == 'push' || inputs.suite == 'full'
+    name: Compile core (${{ matrix.tfm }})
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        tfm: [net48, net481, net8.0, net9.0, net10.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Build production core without changes
+        run: dotnet build Passero.Framework/Passero.Framework.csproj --framework ${{ matrix.tfm }} --configuration Release
+
+  demo-pubs-readonly:
+    if: github.event_name == 'push' || inputs.suite == 'full'
+    name: Demo pubs DB (read-only; optional)
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 15
+    env:
+      PASSERO_DEMO_SQL_SERVER: ${{ vars.PASSERO_DEMO_SQL_SERVER }}
+      PASSERO_DEMO_TRUST_SERVER_CERTIFICATE: ${{ vars.PASSERO_DEMO_TRUST_SERVER_CERTIFICATE }}
+      PASSERO_DEMO_DB_CONNECTION_STRING: ${{ secrets.PASSERO_DEMO_DB_CONNECTION_STRING }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile demo Pubs integration probe (even without live credentials)
+        run: dotnet build tests/Passero.Framework.DemoDb.ReadOnlyProbe/Passero.Framework.DemoDb.ReadOnlyProbe.csproj --framework net8.0 --configuration Release
+      - name: Check demo DB connection configuration
+        id: availability
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PASSERO_DEMO_SQL_SERVER) -and [string]::IsNullOrWhiteSpace($env:PASSERO_DEMO_DB_CONNECTION_STRING)) {
+            "configured=false" >> $env:GITHUB_OUTPUT
+            Write-Host "SKIPPED: demo DB SQL server/connection is not configured; no LIVE DB test was executed."
+          } else {
+            "configured=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Demo DB target configured; starting read-only LIVE checks."
+          }
+      - name: Run real Pubs read-only checks with Dapper and EF Core
+        if: steps.availability.outputs.configured == 'true'
+        run: dotnet run --project tests/Passero.Framework.DemoDb.ReadOnlyProbe/Passero.Framework.DemoDb.ReadOnlyProbe.csproj --framework net8.0 --configuration Release --no-build
+
+  demo-temp-composite-crud:
+    if: github.event_name == 'push' || inputs.suite == 'full'
+    name: Composite CRUD in tempdb (rollback; no permanent writes)
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 15
+    env:
+      PASSERO_DEMO_SQL_SERVER: ${{ vars.PASSERO_DEMO_SQL_SERVER }}
+      PASSERO_DEMO_TRUST_SERVER_CERTIFICATE: ${{ vars.PASSERO_DEMO_TRUST_SERVER_CERTIFICATE }}
+      PASSERO_DEMO_DB_CONNECTION_STRING: ${{ secrets.PASSERO_DEMO_DB_CONNECTION_STRING }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile transactional composite-key CRUD probe
+        run: dotnet build tests/Passero.Framework.DemoDb.TransactionalWriteProbe/Passero.Framework.DemoDb.TransactionalWriteProbe.csproj --framework net8.0 --configuration Release
+      - name: Check SQL Server availability
+        id: availability
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PASSERO_DEMO_SQL_SERVER) -and [string]::IsNullOrWhiteSpace($env:PASSERO_DEMO_DB_CONNECTION_STRING)) {
+            "configured=false" >> $env:GITHUB_OUTPUT
+            Write-Host "SKIPPED: no SQL instance configured; composite CRUD was NOT executed."
+          } else {
+            "configured=true" >> $env:GITHUB_OUTPUT
+            Write-Host "SQL configured: using session-local tempdb table, ALWAYS ROLLBACK; no permanent pubs data changes."
+          }
+      - name: Test composite INSERT UPDATE DELETE in tempdb (rollback)
+        if: steps.availability.outputs.configured == 'true'
+        run: dotnet run --project tests/Passero.Framework.DemoDb.TransactionalWriteProbe/Passero.Framework.DemoDb.TransactionalWriteProbe.csproj --framework net8.0 --configuration Release --no-build
+
+  net48-dependency-smoke:
+    if: github.event_name == 'push' || inputs.suite == 'full'
+    name: net48 BCL assembly binding and SqlClient live smoke
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 15
+    env:
+      PASSERO_DEMO_SQL_SERVER: ${{ vars.PASSERO_DEMO_SQL_SERVER }}
+      PASSERO_DEMO_TRUST_SERVER_CERTIFICATE: ${{ vars.PASSERO_DEMO_TRUST_SERVER_CERTIFICATE }}
+      PASSERO_DEMO_DB_CONNECTION_STRING: ${{ secrets.PASSERO_DEMO_DB_CONNECTION_STRING }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: List transitive net48 dependencies
+        shell: pwsh
+        run: |
+          dotnet list Passero.Framework/Passero.Framework.csproj package --framework net48 --include-transitive
+      - name: Build net48 executable and generate binding redirects
+        shell: pwsh
+        run: |
+          dotnet build tests/Passero.Framework.Net48.DependencyProbe/Passero.Framework.Net48.DependencyProbe.csproj --configuration Release --framework net48
+      - name: Run real .NET Framework 4.8 assembly-loading test
+        shell: pwsh
+        run: |
+          $output = "tests/Passero.Framework.Net48.DependencyProbe/bin/Release/net48"
+          $exe = Join-Path $output "Passero.Framework.Net48.DependencyProbe.exe"
+          $config = "$exe.config"
+          if (-not (Test-Path $exe)) { throw "net48 executable missing" }
+          if (-not (Test-Path $config)) { throw "net48 binding redirects configuration missing" }
+          & $exe
+          if ($LASTEXITCODE -ne 0) { throw "net48 dependency probe failed (exit=$LASTEXITCODE)" }
+
+  # Permanent verification of package updates that would otherwise escape
+  # the core-only build matrix. All execution stays on our own Windows runner.
+  nuget-alignment-validation:
+    if: github.event_name == 'push' || inputs.suite == 'full'
+    name: NuGet alignment - restore and build all affected projects
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Restore and build changed NuGet projects on all target frameworks
+        shell: pwsh
+        run: |
+          $projects = @(
+            'Passero.Framework/Passero.Framework.csproj'
+            'Passero.Framework.Controls/Passero.Framework.Controls.csproj'
+            'Passero.Framework.FRReports/Passero.Framework.FRReports.csproj'
+            'Passero.Framework.SSRSReports/Passero.Framework.SSRSReports.csproj'
+            'PasseroDemo.Application/PasseroDemo.Application.csproj'
+          )
+          $tfms = @('net48','net481','net8.0','net9.0','net10.0')
+          $failures = [System.Collections.Generic.List[string]]::new()
+          foreach ($project in $projects) {
+            Write-Host "::group::RESTORE $project"
+            & dotnet restore $project --verbosity quiet -p:GeneratePackageOnBuild=false
+            $restoreExit = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($restoreExit -ne 0) {
+              $failures.Add("RESTORE $project exit=$restoreExit")
+              continue
+            }
+            foreach ($tfm in $tfms) {
+              Write-Host "::group::BUILD $project / $tfm"
+              & dotnet build $project --framework $tfm --configuration Release --no-restore -p:GeneratePackageOnBuild=false --verbosity quiet
+              $buildExit = $LASTEXITCODE
+              Write-Host "::endgroup::"
+              if ($buildExit -ne 0) {
+                $failures.Add("BUILD $project / $tfm exit=$buildExit")
+              } else {
+                Write-Host "PASS $project / $tfm"
+              }
+            }
+          }
+          if ($failures.Count -ne 0) {
+            $failures | ForEach-Object { Write-Host "::error::$_" }
+            throw "NuGet alignment validation failed: $($failures.Count) restore/build operations."
+          }
+          Write-Host "PASS: every affected project's restore and all target-framework builds."

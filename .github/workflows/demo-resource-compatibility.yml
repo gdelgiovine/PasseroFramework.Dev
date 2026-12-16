@@ -1,0 +1,370 @@
+name: Demo resource compatibility (net48–net10)
+
+# Single low-cost job, Windows self-hosted only. Avoid a second push trigger
+# to prevent duplicate runs for the same PR.
+on:
+  pull_request:
+    paths:
+      - 'PasseroDemo.Application/**'
+      - '.github/workflows/demo-resource-compatibility.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-resource-compatibility-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  demo-resource-compatibility:
+    # A single targeted gate replaces redundant PR jobs for Phase 21.
+    if: github.event_name != 'pull_request' || github.head_ref != 'audit/phase21-rest-jwt-generic-security'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Audit centralized NuGet versions across all solution projects
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content -LiteralPath 'Directory.Build.props' -Raw
+          $central = @{}
+          foreach ($group in $props.Project.PropertyGroup) {
+            foreach ($entry in $group.ChildNodes) {
+              if ($entry.NodeType -eq [System.Xml.XmlNodeType]::Element -and
+                  $entry.Name.StartsWith('Solution_')) {
+                $central[$entry.Name] = $entry.InnerText.Trim()
+              }
+            }
+          }
+          $shared = @(
+            'Dapper', 'Dapper.ColumnMapper', 'Dapper.Contrib',
+            'Microsoft.Data.SqlClient', 'MiniExcel', 'Newtonsoft.Json',
+            'Microsoft.VisualBasic', 'System.Linq',
+            'FastReport.Data.MsSql', 'FastReport.OpenSource', 'FastReport.OpenSource.Export.PdfSimple',
+            'ReportViewerCore.NETCore', 'ReportViewerCore.WinForms', 'Microsoft.SqlServer.Types',
+            'System.Security.Cryptography.Xml',
+            'System.IdentityModel.Tokens.Jwt', 'Microsoft.IdentityModel.Tokens',
+            'Microsoft.AspNetCore.Authentication.OpenIdConnect', 'Oracle.ManagedDataAccess.Core',
+            'EntityFramework', 'Microsoft.EntityFramework.SqlServer',
+            'Microsoft.EntityFrameworkCore', 'Microsoft.EntityFrameworkCore.Relational',
+            'Microsoft.EntityFrameworkCore.SqlServer'
+          )
+          $count = 0
+          foreach ($file in Get-ChildItem -Recurse -Filter '*.csproj' -File |
+              Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' }) {
+            [xml]$project = Get-Content -LiteralPath $file.FullName -Raw
+            foreach ($node in $project.SelectNodes('//PackageReference')) {
+              $name = $node.GetAttribute('Include')
+              if ([string]::IsNullOrWhiteSpace($name)) { continue }
+              $versionAttr = $node.Attributes['Version']
+              $version = if ($null -ne $versionAttr) {
+                $versionAttr.Value
+              } else {
+                $versionNode = $node.SelectSingleNode('Version')
+                if ($null -ne $versionNode) { $versionNode.InnerText } else { '' }
+              }
+              if ($version -match '^\$\((Solution_[A-Za-z0-9_]+)\)$') {
+                $property = $Matches[1]
+                if (-not $central.ContainsKey($property) -or
+                    [string]::IsNullOrWhiteSpace($central[$property])) {
+                  throw "Missing shared property $property for $($file.Name):$name"
+                }
+                $count++
+              }
+              elseif ($shared -ccontains $name) {
+                throw "Hard-coded shared NuGet version remains in $($file.FullName): $name ($version)"
+              }
+            }
+          }
+          [xml]$targets = Get-Content -LiteralPath 'Directory.Build.targets' -Raw
+          $resourceReference = @($targets.SelectNodes('//PackageReference') |
+            Where-Object { $_.GetAttribute('Include') -eq 'System.Resources.Extensions' })
+          if ($resourceReference.Count -ne 1 -or
+              $resourceReference[0].GetAttribute('Version') -ne '$(Solution_SystemResourcesExtensionsVersion)') {
+            throw 'Shared System.Resources.Extensions target does not use Directory.Build.props'
+          }
+          Write-Host "PASS: centralized versions resolved for $count package references"
+
+      - name: Compile standalone NuGet consumers on net48 and net481
+        shell: pwsh
+        run: |
+          foreach ($project in @(
+            'Passero.Framework.Barcode/Passero.Framework.Barcode.csproj',
+            'Passero.Framework.Jwt/Passero.Framework.Jwt.csproj',
+            'Passero.Framework.Tester/Passero.Framework.Tester.csproj'
+          )) {
+            foreach ($tfm in @('net48','net481')) {
+              dotnet build $project --framework $tfm --configuration Release --nologo
+              if ($LASTEXITCODE -ne 0) { throw "$tfm shared NuGet build failed: $project" }
+            }
+          }
+
+      - name: Verify Wisej ImageSource and .resx integrity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = 'PasseroDemo.Application'
+          $login = Get-Content -LiteralPath "$dir/LoginPage.Designer.cs" -Raw
+          $main = Get-Content -LiteralPath "$dir/MainPage.Designer.cs" -Raw
+          $expected = @(
+            @{ text = $login; value = 'this.pictureBox1.ImageSource = "Images\\Passero.png";' },
+            @{ text = $login; value = 'this.pictureBox2.ImageSource = "Images\\GDGLOGO.jpg";' },
+            @{ text = $main; value = 'this.pbGDGLogo.ImageSource = "Images\\GDGLOGO.jpg";' }
+          )
+          foreach ($item in $expected) {
+            if (-not $item.text.Contains($item.value)) {
+              throw "Missing required ImageSource assignment: $($item.value)"
+            }
+          }
+          foreach ($designer in @($login, $main)) {
+            if ($designer.Contains('resources.GetObject(') -or
+                $designer.Contains('new Wisej.Resources.ComponentResourceManager(')) {
+              throw 'Unexpected deserialization of image resources in a demo page.'
+            }
+          }
+          [xml]$loginResources = Get-Content -LiteralPath "$dir/LoginPage.resx" -Raw
+          [xml]$mainResources = Get-Content -LiteralPath "$dir/MainPage.resx" -Raw
+          foreach ($entry in @('pictureBox1.Image', 'pictureBox2.Image')) {
+            if ($loginResources.root.data | Where-Object { $_.name -eq $entry }) {
+              throw "Obsolete embedded resource: $entry"
+            }
+          }
+          if ($mainResources.root.data | Where-Object { $_.name -eq 'pbGDGLogo.Image' }) {
+            throw 'Obsolete embedded resource: pbGDGLogo.Image'
+          }
+          foreach ($path in @("$dir/Images/Passero.png", "$dir/Images/GDGLOGO.jpg")) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Required static image missing: $path"
+            }
+          }
+          Write-Host 'PASS: static images, resource XML and Wisej designer references'
+          # Review all demo application designers (excluding separate Views).
+          # Local ImageSource paths must match repository filenames exactly.
+          $imageNames = @(Get-ChildItem -LiteralPath "$dir/Images" -File | ForEach-Object { $_.Name })
+          foreach ($designerFile in Get-ChildItem -LiteralPath $dir -Filter '*.Designer.cs' -File) {
+            $source = Get-Content -LiteralPath $designerFile.FullName -Raw
+            if ($source.Contains('resources.GetObject(')) {
+              throw "Unexpected embedded resource deserialization: $($designerFile.Name)"
+            }
+            foreach ($match in [regex]::Matches($source, 'ImageSource\s*=\s*"Images\\+([^"]+)"')) {
+              $name = $match.Groups[1].Value
+              if ($imageNames -cnotcontains $name) {
+                throw "ImageSource file not found with matching case: $name ($($designerFile.Name))"
+              }
+            }
+          }
+          Write-Host 'PASS: all local ImageSource paths in demo application designers'
+
+      - name: Build Wisej demo for .NET Framework 4.8
+        shell: pwsh
+        run: |
+          dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework net48 --configuration Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'net48 demo build failed' }
+      - name: Build Wisej demo for .NET 10
+        shell: pwsh
+        run: |
+          dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework net10.0 --configuration Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'net10 demo build failed' }
+
+      - name: Build Wisej demo for .NET 8 and .NET 9
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net8.0', 'net9.0')) {
+            dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --configuration Release --nologo
+            if ($LASTEXITCODE -ne 0) { throw "$tfm demo build failed" }
+          }
+
+      - name: Publish demo on all five TFMs and verify static assets byte-for-byte
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($tfm in @('net48', 'net481', 'net8.0', 'net9.0', 'net10.0')) {
+            $output = Join-Path $env:RUNNER_TEMP "passero-demo-resource-publish-$tfm"
+            if (Test-Path -LiteralPath $output) {
+              Remove-Item -LiteralPath $output -Recurse -Force
+            }
+            dotnet publish PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --configuration Release --output $output --nologo
+            if ($LASTEXITCODE -ne 0) { throw "$tfm demo publish failed" }
+            foreach ($asset in @('Images/Passero.png', 'Images/GDGLOGO.jpg')) {
+              $fullPath = Join-Path $output $asset
+              if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
+                throw "$tfm publish missing static image: $asset"
+              }
+              if ((Get-Item -LiteralPath $fullPath).Length -eq 0) {
+                throw "$tfm publish contains empty image: $asset"
+              }
+              $sourcePath = Join-Path 'PasseroDemo.Application' $asset
+              $expectedHash = (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash
+              $publishedHash = (Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash
+              if ($expectedHash -ne $publishedHash) {
+                throw "$tfm published image differs from the source: $asset"
+              }
+            }
+            if (-not (Test-Path -LiteralPath (Join-Path $output 'Default.html') -PathType Leaf)) {
+              throw "$tfm publish missing Default.html"
+            }
+            Write-Host "PASS: $tfm published both source-identical images and Default.html"
+          }
+
+      - name: Probe net48 and net481 CLR binding and QBEForm / ReportManager resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($tfm in @('net48','net481')) {
+          $publish = Join-Path $env:RUNNER_TEMP "passero-demo-resource-publish-$tfm"
+          [xml]$webConfig = Get-Content -LiteralPath (Join-Path $publish 'Web.config') -Raw
+          $ns = [System.Xml.XmlNamespaceManager]::new($webConfig.NameTable)
+          $ns.AddNamespace('asm', 'urn:schemas-microsoft-com:asm.v1')
+          $entries = @($webConfig.SelectNodes('/configuration/runtime/asm:assemblyBinding/asm:dependentAssembly', $ns))
+          foreach ($spec in @(
+            @{ Name = 'Microsoft.Bcl.AsyncInterfaces'; Requested = [Version]'8.0.0.0'; Expected = '10.0.0.16' },
+            @{ Name = 'System.Resources.Extensions'; Requested = [Version]'4.0.0.0'; Expected = '10.0.0.14' }
+          )) {
+            $name = $spec.Name
+            $entry = @($entries | Where-Object { $_.assemblyIdentity.name -eq $name })
+            if ($entry.Count -ne 1) { throw "Expected one bindingRedirect for $name" }
+            $identity = $entry[0].assemblyIdentity
+            $redirect = $entry[0].bindingRedirect
+            $range = $redirect.oldVersion.Split('-')
+            if ($identity.publicKeyToken -ne 'cc7b13ffcd2ddd51' -or
+                $identity.culture -ne 'neutral' -or
+                $range.Count -ne 2 -or
+                [Version]$range[0] -gt $spec.Requested -or
+                [Version]$range[1] -lt [Version]$spec.Expected -or
+                $redirect.newVersion -ne $spec.Expected) {
+              throw "Incorrect .NET Framework binding redirect: $name"
+            }
+            $path = Join-Path $publish "$name.dll"
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "$tfm publish missing $name.dll"
+            }
+            $actual = [System.Reflection.AssemblyName]::GetAssemblyName($path)
+            $token = [System.BitConverter]::ToString($actual.GetPublicKeyToken()).Replace('-', '').ToLowerInvariant()
+            if ($actual.Name -ne $name -or
+                $actual.Version.ToString() -ne $redirect.newVersion -or
+                $token -ne $identity.publicKeyToken) {
+              throw "Web.config $name $($redirect.newVersion) mismatches deployed assembly $($actual.FullName)"
+            }
+            Write-Host "PASS: $name redirect $($redirect.newVersion) matches $tfm published assembly"
+          }
+
+          # .NET Framework executable (not PowerShell 7/.NET) proves that the
+          # host's actual binding redirects resolve older assembly references
+          # while loading every value in the QBEForm and SSRS resource sets.
+          $smokeDir = Join-Path $env:RUNNER_TEMP "passero-$tfm-qbe-resources"
+          New-Item -Path $smokeDir -ItemType Directory -Force | Out-Null
+          $source = Join-Path $smokeDir 'Probe.cs'
+          @'
+          using System;
+          using System.Collections;
+          using System.Globalization;
+          using System.IO;
+          using System.Reflection;
+          using System.Resources;
+
+          internal static class Probe
+          {
+              private static int ReadResourceSets(string dir, string assemblyFile, string marker)
+              {
+                  Assembly assembly = Assembly.LoadFrom(Path.Combine(dir, assemblyFile));
+                  int matched = 0;
+                  foreach (string name in assembly.GetManifestResourceNames())
+                  {
+                      if (!name.EndsWith(".resources", StringComparison.Ordinal) ||
+                          name.IndexOf(marker, StringComparison.OrdinalIgnoreCase) < 0)
+                          continue;
+                      string baseName = name.Substring(0, name.Length - ".resources".Length);
+                      ResourceManager manager = new ResourceManager(baseName, assembly);
+                      ResourceSet resourceSet = manager.GetResourceSet(CultureInfo.InvariantCulture, true, true);
+                      if (resourceSet == null) throw new InvalidOperationException("Missing resource set " + name);
+                      int count = 0;
+                      foreach (DictionaryEntry entry in resourceSet) { count++; }
+                      if (count == 0) throw new InvalidOperationException("Empty resource set " + name);
+                      Console.WriteLine("PASS: NET48_RESOURCE " + name + " entries=" + count);
+                      matched++;
+                  }
+                  if (matched == 0)
+                  {
+                      Console.WriteLine("Manifest resource names of " + assemblyFile + ":");
+                      foreach (string name in assembly.GetManifestResourceNames())
+                          Console.WriteLine("RESOURCE_NAME " + name);
+                      throw new InvalidOperationException("Expected " + marker + " resources missing");
+                  }
+                  return matched;
+              }
+
+              private static int Main()
+              {
+                  try
+                  {
+                      string dir = AppDomain.CurrentDomain.BaseDirectory;
+                      var bcl = Assembly.Load("Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51");
+                      var resources = Assembly.Load("System.Resources.Extensions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51");
+                      Console.WriteLine("PASS: BCL_RUNTIME " + bcl.FullName);
+                      Console.WriteLine("PASS: RESOURCE_RUNTIME " + resources.FullName);
+                      ReadResourceSets(dir, "Passero.Framework.Controls.dll", "QBEForm");
+                      ReadResourceSets(dir, "Passero.Framework.SSRSReports.dll", "ReportManager");
+                      Console.WriteLine("PASS: NET48_QBE_AND_SSRS_RESOURCES");
+                      return 0;
+                  }
+                  catch (Exception ex)
+                  {
+                      Console.Error.WriteLine("FAIL: NET48_QBE_AND_SSRS_RESOURCES " + ex);
+                      return 1;
+                  }
+              }
+          }
+          '@ | Set-Content -LiteralPath $source -Encoding UTF8
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework/v4.0.30319/csc.exe'
+          }
+          if (-not (Test-Path -LiteralPath $compiler)) { throw 'Missing .NET Framework C# compiler' }
+          $exe = Join-Path $publish 'PasseroResourceBindingProbe.exe'
+          & $compiler /nologo /target:exe "/out:$exe" $source
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to compile .NET Framework probe' }
+          $binding = $webConfig.SelectSingleNode('/configuration/runtime/asm:assemblyBinding', $ns).OuterXml
+          $config = '<configuration><runtime>' + $binding + '</runtime></configuration>'
+          Set-Content -LiteralPath "$exe.config" -Value $config -Encoding UTF8
+          & $exe
+          if ($LASTEXITCODE -ne 0) { throw "$tfm CLR QBEForm/ReportManager deserialization failed" }
+          }
+
+      - name: Probe .NET Framework resource readers (no Wisej web session)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Windows PowerShell runs on .NET Framework, not PowerShell 7's .NET runtime.
+          $probe = Join-Path $env:RUNNER_TEMP 'passero-net48-resource-probe.ps1'
+          @'
+          param([string]$DemoRoot)
+          $ErrorActionPreference = 'Stop'
+          $assemblyPath = Join-Path $DemoRoot 'PasseroDemo.Application.dll'
+          $assembly = [System.Reflection.Assembly]::LoadFrom($assemblyPath)
+          $resourceNames = @($assembly.GetManifestResourceNames())
+          foreach ($typeName in @('PasseroDemo.Application.LoginPage', 'PasseroDemo.Application.MainPage')) {
+            if ($resourceNames -contains "$typeName.resources") {
+              $manager = [System.Resources.ResourceManager]::new($typeName, $assembly)
+              $set = $manager.GetResourceSet([System.Globalization.CultureInfo]::InvariantCulture, $true, $true)
+              if ($null -eq $set) { throw "Failed to open compiled resource set for $typeName" }
+              Write-Host "PASS: .NET Framework can read resource set for $typeName"
+            }
+            else {
+              Write-Host "PASS: $typeName has no embedded resource set to deserialize"
+            }
+          }
+          # LoginPage/MainPage UI constructors need a Wisej session. This probe
+          # verifies their .NET Framework resource reads, not browser rendering.
+          '@ | Set-Content -LiteralPath $probe -Encoding UTF8
+          foreach ($tfm in @('net48','net481')) {
+            $demoBin = Join-Path $env:RUNNER_TEMP "passero-demo-resource-publish-$tfm"
+            & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $probe -DemoRoot $demoBin
+            if ($LASTEXITCODE -ne 0) { throw "$tfm resource reader probe failed" }
+          }

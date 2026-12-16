@@ -55,4 +55,9 @@
         <ProjectReference Include="..\Passero.Framework.Jwt\Passero.Framework.Jwt.csproj" />
     </ItemGroup>
 
+    <!-- ASP.NET Core authentication is only used on modern TFMs; .NET Framework remains System.Web. -->
+    <ItemGroup Condition="'$(TargetFramework)' != 'net48' and '$(TargetFramework)' != 'net481'">
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
 </Project>

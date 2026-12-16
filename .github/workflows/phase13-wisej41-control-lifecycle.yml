@@ -1,0 +1,40 @@
+name: Phase 13 Wisej 4.1 navigator lifecycle
+
+# Opt-in PR-only focused smoke; one Windows self-hosted job.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework.Controls/DataNavigator/**'
+      - 'tests/Passero.Framework.Model.Tests/**'
+      - '.github/workflows/phase13-wisej41-control-lifecycle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase13-wisej-nav-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  navigator-lifecycle:
+    # Both audit PRs use their dedicated single-job self-hosted gate.
+    if: github.event_name != 'pull_request' || (github.head_ref != 'audit/phase21-rest-jwt-generic-security' && github.head_ref != 'audit/integration-f11-f16' && github.head_ref != 'audit/phase22-controls-safe-audit')
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Offline Wisej 4.1 lifecycle xUnit tests
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --filter 'FullyQualifiedName~DataNavigatorLifecycleTests' --logger 'console;verbosity=normal' --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'DataNavigator lifecycle test failed' }
+      - name: Compile Wisej 4.1 Controls on net48
+        shell: pwsh
+        run: |
+          dotnet build Passero.Framework.Controls/Passero.Framework.Controls.csproj --framework net48 --configuration Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'net48 Wisej Controls build failed' }

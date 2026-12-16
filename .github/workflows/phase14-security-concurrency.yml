@@ -1,0 +1,40 @@
+name: Phase 14 ACL and security concurrency
+
+# One PR-only Windows self-hosted smoke, no database.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework/Passero.Framework.Base.Security.cs'
+      - 'tests/Passero.Framework.Model.Tests/SecurityConcurrencySafetyTests.cs'
+      - '.github/workflows/phase14-security-concurrency.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase14-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-concurrency:
+    # Both audit PRs use their dedicated single-job self-hosted gate.
+    if: github.event_name != 'pull_request' || (github.head_ref != 'audit/phase21-rest-jwt-generic-security' && github.head_ref != 'audit/integration-f11-f16')
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run focused ACL and async flow regressions
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --filter 'FullyQualifiedName~SecurityConcurrencySafetyTests' --logger 'console;verbosity=normal' --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'Phase 14 security tests failed' }
+      - name: Verify core compatibility with .NET Framework 4.8
+        shell: pwsh
+        run: |
+          dotnet build Passero.Framework/Passero.Framework.csproj --framework net48 --configuration Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'Phase 14 net48 core build failed' }

@@ -1,0 +1,46 @@
+name: Phase 20 JWT authentication on arbitrary Wisej URLs
+
+# Runs for pull requests targeting master in the current repository.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Passero.Framework.JwtAuthHandler/**'
+      - 'Passero.Framework/Passero.Framework.Base.Security.cs'
+      - 'PasseroDemo.Application/Startup.cs'
+      - 'PasseroDemo.Application/Program.cs'
+      - 'PasseroDemo.Application/MyPreWisejCommandHandler.cs'
+      - 'tests/Passero.Framework.Model.Tests/**'
+      - '.github/workflows/phase20-jwt-arbitrary-url.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase20-jwt-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jwt-urls:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: JWT HTTPS two-client URL-independent authentication tests
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --nologo --filter 'FullyQualifiedName~JwtArbitraryUrlAuthenticationTests' --logger 'console;verbosity=normal' -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'JWT arbitrary URL tests failed' }
+      - name: Compile real Wisej demo across four target frameworks
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+            dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --configuration Release --nologo -p:GeneratePackageOnBuild=false -p:WarningsAsErrors=NU1608
+            if ($LASTEXITCODE -ne 0) { throw "Demo build failed for $tfm" }
+          }

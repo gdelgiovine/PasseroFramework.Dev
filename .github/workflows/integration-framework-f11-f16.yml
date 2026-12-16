@@ -1,0 +1,246 @@
+name: Premerge integrated Framework regression F11-F16
+
+# Offline integration checks; only the self-hosted Windows runner is used.
+# Phase 22 pre-merge verification explicitly runs this independent gate.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/integration-framework-f11-f16.yml'
+      - 'Passero.Framework/**'
+      - 'Passero.Framework.Controls/**'
+      - 'Passero.Framework.FRReports/**'
+      - 'Passero.Framework.SSRSReports/**'
+      - 'Directory.Build.props'
+      - 'PasseroDemo.Views/frmAuthorDEV*'
+      - 'tests/Passero.Framework.Responsive.Tests/**'
+      - 'PasseroDemo.Application/Web.config'
+      - 'PasseroDemo.Application/PasseroDemo.Application.csproj'
+      - 'tests/Passero.Framework.MediaDownload.TransportProbe/**'
+      - 'tests/Passero.Framework.Model.Tests/SecureMediaDownloadTests.cs'
+      - 'tests/Passero.Framework.Model.Tests/IntegratedMediaOwnershipTests.cs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-f11-f16-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration-offline:
+    # A single targeted gate replaces redundant PR jobs for Phase 21.
+    if: github.event_name != 'pull_request' || github.head_ref != 'audit/phase21-rest-jwt-generic-security'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Verify Wisej 4.1.x only in supported projects
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content 'Directory.Build.props' -Raw
+          $family = @($props.Project.PropertyGroup.Solution_WisejNETFamily | Where-Object { $_ })[0]
+          $version = @($props.Project.PropertyGroup.Solution_WisejNETVersion | Where-Object { $_ })[0]
+          if ($family -ne 'Wisej-4' -or $version -notmatch '^4\.1\.\d+$') { throw "Unexpected Wisej family $family $version" }
+          $projects = @(Get-ChildItem -Recurse -File -Filter '*.csproj' | Where-Object {
+            $_.FullName -notmatch '[\\/](bin|obj|PasseroFormGenerator)[\\/]'
+          })
+          foreach ($project in $projects) {
+            if ((Get-Content $project.FullName -Raw) -match '(?i)<PackageReference\s+Include="Wisej-3') { throw "Wisej3 project: $($project.FullName)" }
+          }
+          Write-Host "PASS: Wisej $version project scope=$($projects.Count); FormGenerator excluded"
+
+      - name: Restore release demo and all test dependencies (NU1608 fails)
+        shell: pwsh
+        run: |
+          dotnet restore PasseroDemo.Application/PasseroDemo.Application.csproj --nologo --verbosity minimal -p:WarningsAsErrors=NU1608 -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'Demo restore failed or NU1608 present' }
+          dotnet restore tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --nologo --verbosity minimal -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'xUnit restore failed' }
+
+      - name: Verify author responsive resources have no binary payloads
+        shell: pwsh
+        run: |
+          foreach ($file in @('PasseroDemo.Views/frmAuthorDEV.resx','PasseroDemo.Views/frmAuthorDEV.it.resx')) {
+            [xml]$resx = Get-Content -LiteralPath $file -Raw
+            $binary = @($resx.SelectNodes('/root/data[@mimetype="application/x-microsoft.net.object.binary.base64"]'))
+            $locations = @($resx.SelectNodes('/root/data[contains(@name,".PhoneLocation")]'))
+            if ($binary.Count -ne 0 -or $locations.Count -ne 13) { throw "Unexpected responsive resources in $file" }
+          }
+          Write-Host 'PASS: 26 typed Phone locations, zero BinaryFormatter resource entries'
+
+      - name: Run all offline xUnit tests and require discovery count
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path 'TestResults/integration' -Force | Out-Null
+          dotnet test tests/Passero.Framework.Model.Tests/Passero.Framework.Model.Tests.csproj --framework net8.0 --configuration Release --no-restore --nologo --logger 'trx;LogFileName=integration-net8.trx' --results-directory TestResults/integration -p:GeneratePackageOnBuild=false
+          if ($LASTEXITCODE -ne 0) { throw 'xUnit suite failed' }
+          [xml]$trx = Get-Content 'TestResults/integration/integration-net8.trx' -Raw
+          $c = $trx.TestRun.ResultSummary.Counters
+          if (-not $c -or [int]$c.total -lt 408 -or [int]$c.passed -ne [int]$c.total -or [int]$c.failed -ne 0) { throw "Wrong test count/result: $($c.total) / $($c.passed) / $($c.failed)" }
+          $expected = @{
+            SecureMediaDownloadTests = 50
+            GDGTextBoxSecurityTests = 23
+            ReflectionBindingAndCacheTests = 15
+            Phase27ControlsRobustnessTests = 24
+            Phase28CameraLifecycleTests = 45
+            IntegratedMediaOwnershipTests = 4
+          }
+          $results = @($trx.TestRun.Results.UnitTestResult)
+          foreach ($suite in $expected.Keys) {
+            $matching = @($results | Where-Object { $_.testName -match ('\.' + [regex]::Escape($suite) + '\.') })
+            if ($matching.Count -ne $expected[$suite] -or @($matching | Where-Object { $_.outcome -ne 'Passed' }).Count -ne 0) {
+              throw "Incomplete integration test suite ${suite}: $($matching.Count)/$($expected[$suite])"
+            }
+            Write-Host "PASS: integrated suite $suite total=$($matching.Count)"
+          }
+          Write-Host "PASS: integrated xUnit total=$($c.total), passed=$($c.passed)"
+
+      - name: Run isolated F32 responsive regression
+        shell: pwsh
+        run: |
+          dotnet test tests/Passero.Framework.Responsive.Tests/Passero.Framework.Responsive.Tests.csproj --framework net8.0 --configuration Release --nologo -p:GeneratePackageOnBuild=false --logger 'trx;LogFileName=responsive-net8.trx' --results-directory TestResults/integration
+          if ($LASTEXITCODE -ne 0) { throw 'F32 responsive regression failed' }
+          [xml]$trx = Get-Content 'TestResults/integration/responsive-net8.trx' -Raw
+          $c = $trx.TestRun.ResultSummary.Counters
+          if (-not $c -or [int]$c.total -ne 1 -or [int]$c.passed -ne 1) { throw 'F32 test missing or failed' }
+
+      - name: Require .NET Framework 4.8.1 on the Windows runner
+        shell: pwsh
+        run: |
+          $release = Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release -ErrorAction Stop
+          if ($release -lt 533320) { throw "NET Framework 4.8.1 runtime required; installed release=$release" }
+          Write-Host "PASS: .NET Framework 4.8.1 or later release=$release"
+
+      - name: Verify pinned media transport on all five target frameworks
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+            dotnet run --project tests/Passero.Framework.MediaDownload.TransportProbe/Passero.Framework.MediaDownload.TransportProbe.csproj --framework $tfm --configuration Release --no-launch-profile -p:GeneratePackageOnBuild=false -p:WarningsAsErrors=NU1608
+            if ($LASTEXITCODE -ne 0) { throw "$tfm media transport probe failed" }
+            Write-Host "PASS: pinned media transport $tfm"
+          }
+
+      - name: Run actual model behavior on five supported targets
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+            dotnet run --project tests/Passero.Framework.Model.RuntimeProbe/Passero.Framework.Model.RuntimeProbe.csproj --framework $tfm --configuration Release -p:GeneratePackageOnBuild=false
+            if ($LASTEXITCODE -ne 0) { throw "Runtime probe failed: $tfm" }
+            Write-Host "PASS: model runtime $tfm"
+          }
+
+      - name: Build and publish Wisej 4.1 demo across five targets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = 'PasseroDemo.Application/Web.config'
+          $sourceHash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+          foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+            $output = Join-Path $env:RUNNER_TEMP "passero-integration-publish-$tfm"
+            if (Test-Path $output) { Remove-Item $output -Force -Recurse }
+            dotnet publish PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --configuration Release --no-restore --output $output --nologo -p:WarningsAsErrors=NU1608 -p:GeneratePackageOnBuild=false
+            if ($LASTEXITCODE -ne 0) { throw "Publish failed: $tfm" }
+            foreach ($asset in @('Images/Passero.png','Images/GDGLOGO.jpg','Default.html')) {
+              if (-not (Test-Path -LiteralPath (Join-Path $output $asset))) { throw "$tfm missing web asset $asset" }
+            }
+            if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $sourceHash) {
+              throw "$tfm publish modified the source Web.config"
+            }
+            Write-Host "PASS: demo publish + assets $tfm"
+          }
+
+      - name: Verify published IIS net48 and net481 binding redirects against deployed assemblies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($tfm in @('net48','net481')) {
+          $output = Join-Path $env:RUNNER_TEMP "passero-integration-publish-$tfm"
+          $configPath = Join-Path $output 'Web.config'
+          if (-not (Test-Path -LiteralPath $configPath)) { throw "Published $tfm Web.config missing" }
+          [xml]$config = Get-Content -LiteralPath $configPath -Raw
+          $expectedFramework = if ($tfm -eq 'net481') { '4.8.1' } else { '4.8' }
+          if ($config.configuration.'system.web'.httpRuntime.targetFramework -ne $expectedFramework) {
+            throw "$tfm published ASP.NET targetFramework mismatch: expected=$expectedFramework actual=$($config.configuration.'system.web'.httpRuntime.targetFramework)"
+          }
+          Write-Host "PASS: published $tfm ASP.NET targetFramework=$expectedFramework"
+          $ns = [System.Xml.XmlNamespaceManager]::new($config.NameTable)
+          $ns.AddNamespace('asm','urn:schemas-microsoft-com:asm.v1')
+          $bindings = @($config.SelectNodes('/configuration/runtime/asm:assemblyBinding/asm:dependentAssembly', $ns))
+          foreach ($name in @('Microsoft.Bcl.AsyncInterfaces','Microsoft.Bcl.Cryptography','System.Text.Json','System.Resources.Extensions')) {
+            $matches = @($bindings | Where-Object { $_.SelectSingleNode('asm:assemblyIdentity', $ns).GetAttribute('name') -eq $name })
+            if ($matches.Count -ne 1) { throw "Expected one published binding redirect for $name" }
+            $identity = $matches[0].SelectSingleNode('asm:assemblyIdentity', $ns)
+            $redirect = $matches[0].SelectSingleNode('asm:bindingRedirect', $ns)
+            $files = @(Get-ChildItem -LiteralPath $output -Recurse -File -Filter "$name.dll")
+            if ($files.Count -eq 0) { throw "Published assembly missing: $name" }
+            foreach ($file in $files) {
+              $actual = [System.Reflection.AssemblyName]::GetAssemblyName($file.FullName)
+              $token = [System.BitConverter]::ToString($actual.GetPublicKeyToken()).Replace('-','').ToLowerInvariant()
+              $upper = ($redirect.GetAttribute('oldVersion') -split '-')[-1]
+              if ($actual.Name -ne $name -or $token -ne $identity.GetAttribute('publicKeyToken') -or
+                  $actual.Version -ne [version]$redirect.GetAttribute('newVersion') -or
+                  $actual.Version -gt [version]$upper) {
+                throw "Published binding mismatch for ${name}: assembly=$($actual.Version), redirect=$($redirect.GetAttribute('newVersion'))"
+              }
+            }
+            Write-Host "PASS: published $tfm binding redirect $name $($redirect.GetAttribute('newVersion'))"
+          }
+          }
+
+      - name: Real CLR 4.8 and 4.8.1 binding redirect executables
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net48','net481')) {
+            dotnet build tests/Passero.Framework.Net48.DependencyProbe/Passero.Framework.Net48.DependencyProbe.csproj --framework $tfm --configuration Release --nologo -p:GeneratePackageOnBuild=false
+            if ($LASTEXITCODE -ne 0) { throw "$tfm dependency build failed" }
+            $exe = "tests/Passero.Framework.Net48.DependencyProbe/bin/Release/$tfm/Passero.Framework.Net48.DependencyProbe.exe"
+            if (-not (Test-Path $exe)) { throw "$tfm probe executable missing" }
+            & $exe
+            if ($LASTEXITCODE -ne 0) { throw "$tfm CLR dependency loading failed" }
+            Write-Host "PASS: $tfm CLR dependency probe"
+          }
+
+      - name: Inspect compiled public API surface (net48/net481/net8/net9/net10)
+        shell: pwsh
+        run: |
+          & ./tests/Passero.Framework.ApiSurfaceProbe/Compare-ApiSurface.ps1
+
+      - name: Validate local nupkg contents without uploading/publishing
+        shell: pwsh
+        run: |
+          foreach ($module in @('Passero.Framework','Passero.Framework.Controls','Passero.Framework.FRReports','Passero.Framework.SSRSReports')) {
+            $output = Join-Path $env:RUNNER_TEMP "passero-integration-pack-$module"
+            if (Test-Path $output) { Remove-Item $output -Force -Recurse }
+            New-Item -ItemType Directory -Path $output -Force | Out-Null
+            dotnet pack "$module/$module.csproj" --configuration Release --no-build --no-restore --output $output --nologo -p:GeneratePackageOnBuild=false
+            if ($LASTEXITCODE -ne 0) { throw "Pack failed for $module" }
+            $packages = @(Get-ChildItem -Path $output -Filter '*.nupkg' -File | Where-Object { $_.Name -notmatch '\.symbols\.nupkg$' })
+            if ($packages.Count -ne 1) { throw "Expected exactly one package for $module" }
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
+            try {
+              foreach ($tfm in @('net48','net481','net8.0','net9.0','net10.0')) {
+                $hits = @($zip.Entries | Where-Object { $_.FullName -match "^lib/$([regex]::Escape($tfm))/[^/]+\.dll$" })
+                if ($hits.Count -lt 1) { throw "$module package missing $tfm DLL" }
+              }
+            } finally { $zip.Dispose() }
+            Write-Host "PASS: local package $module with five TFM libraries"
+          }
+          Write-Host 'PASS: integrated offline gate; no SQL LIVE, real browser, or NuGet publishing'
+
+      - name: Preserve test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-f11-f16-trx
+          path: TestResults/integration/*.trx
+          if-no-files-found: ignore

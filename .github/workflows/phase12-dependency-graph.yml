@@ -1,0 +1,105 @@
+name: Phase 12 dependency graph diagnosis
+
+# Opt-in on a dedicated audit PR; one Windows self-hosted job, no push trigger.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/phase12-dependency-graph.yml'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'PasseroDemo.Application/PasseroDemo.Application.csproj'
+      - 'PasseroDemo.Views/PasseroDemo.Views.csproj'
+      - 'PasseroFormGenerator/PasseroCodeGeneratorTester/PasseroCodeGeneratorTester.csproj'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase12-deps-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-graph:
+    # Integrated audit replaces individual jobs on this one Draft PR only.
+    if: github.event_name != 'pull_request' || github.head_ref != 'audit/integration-f11-f16'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Assert Wisej.NET 4.1.x as the only UI platform
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content -LiteralPath 'Directory.Build.props' -Raw
+          $v = $props.Project.PropertyGroup.Solution_WisejNETVersion | Where-Object { $_ }
+          $family = $props.Project.PropertyGroup.Solution_WisejNETFamily | Where-Object { $_ }
+          if (@($v).Count -ne 1 -or $v -notmatch '^4\.1\.\d+$' -or $family -ne 'Wisej-4') {
+            throw "Expected Wisej-4 4.1.x only, got family='$family', version='$v'"
+          }
+          $projects = Get-ChildItem -Recurse -File -Filter '*.csproj' |
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin|PasseroFormGenerator)[\\/]' }
+          foreach ($project in $projects) {
+            if ((Get-Content $project.FullName -Raw) -match '(?i)<PackageReference\s+Include="Wisej-3(?:[^"]*)?"') {
+              throw "Unsupported Wisej-3 package: $($project.FullName)"
+            }
+          }
+          Write-Host "PASS: sole Wisej.NET family is $family $v across $($projects.Count) projects"
+      - name: Restore demo with NU1608 treated as error
+        shell: pwsh
+        run: |
+          dotnet restore PasseroDemo.Application/PasseroDemo.Application.csproj --nologo --verbosity minimal -p:WarningsAsErrors=NU1608
+          if ($LASTEXITCODE -ne 0) { throw 'Restore failed or NU1608 is still present' }
+      - name: Trace Roslyn transitive dependency roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($project in @(
+            'PasseroDemo.Views/PasseroDemo.Views.csproj',
+            'PasseroDemo.Application/PasseroDemo.Application.csproj'
+          )) {
+            foreach ($framework in @('net48', 'net481', 'net8.0', 'net9.0', 'net10.0')) {
+              foreach ($package in @('Microsoft.CodeAnalysis.CSharp', 'Microsoft.CodeAnalysis.Common')) {
+                Write-Host "===== Dependency chain: $project [$framework] $package ====="
+                dotnet nuget why $project $package --framework $framework
+                if ($LASTEXITCODE -ne 0) { throw "dotnet nuget why failed: $project $framework $package" }
+              }
+            }
+          }
+      - name: Verify transitive Roslyn package version parity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($project in @(
+            'Passero.Framework.FRReports/Passero.Framework.FRReports.csproj',
+            'PasseroDemo.Views/PasseroDemo.Views.csproj',
+            'PasseroDemo.Application/PasseroDemo.Application.csproj'
+          )) {
+            foreach ($tfm in @('net8.0', 'net9.0', 'net10.0')) {
+              $expected = if ($tfm -eq 'net10.0') { '5.0.0' } else { '4.8.0' }
+              $assetsPath = Join-Path (Split-Path $project) 'obj/project.assets.json'
+              if (-not (Test-Path $assetsPath)) { throw "Missing assets: $assetsPath" }
+              $assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json -AsHashtable
+              $resolved = @($assets.targets[$tfm].Keys | Where-Object { $_ -match '^Microsoft.CodeAnalysis.(CSharp|Common|VisualBasic)/' })
+              foreach ($name in @('Microsoft.CodeAnalysis.CSharp', 'Microsoft.CodeAnalysis.Common', 'Microsoft.CodeAnalysis.VisualBasic')) {
+                $actual = @($resolved | Where-Object { $_ -like "$name/*" })
+                if ($actual.Count -ne 1 -or $actual[0] -ne "$name/$expected") {
+                  throw "$project $tfm expected $name/$expected, got: $($actual -join ',')"
+                }
+              }
+              Write-Host "PASS: $project $tfm Roslyn CSharp/Common/VisualBasic=$expected"
+            }
+          }
+      - name: Targeted demo builds on modern TFMs
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net8.0', 'net9.0', 'net10.0')) {
+            dotnet build PasseroDemo.Application/PasseroDemo.Application.csproj --framework $tfm --no-restore --configuration Release --nologo -p:WarningsAsErrors=NU1608
+            if ($LASTEXITCODE -ne 0) { throw "Demo build or NU1608 failure on $tfm" }
+          }
