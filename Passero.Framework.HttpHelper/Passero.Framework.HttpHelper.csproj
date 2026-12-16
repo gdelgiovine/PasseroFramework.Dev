@@ -1,0 +1,69 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <TargetFrameworks>$(Solution_TargetFrameworks)</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <LangVersion>latest</LangVersion>
+	<Nullable>enable</Nullable>	  
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
+    <RootNamespace>$(MSBuildProjectName.Replace(" ", "_").Replace("-", "_"))</RootNamespace>
+    <NoWarn>CA1416</NoWarn>
+	<SignAssembly>False</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\Passero.Framework.snk</AssemblyOriginatorKeyFile>
+	<DelaySign>False</DelaySign>	  
+  </PropertyGroup>
+
+	
+
+
+	<PropertyGroup>
+		<PasseroVersion>$(Solution_PasseroVersion)</PasseroVersion>
+		<WisejNETFamily>$(Solution_WisejNETFamily)</WisejNETFamily>
+		<WisejNETVersion>$(Solution_WisejNETVersion)</WisejNETVersion>
+		<WisejNETVersionFlat>$(WisejNETVersion.Replace('.', ''))</WisejNETVersionFlat>
+		<WisejNETVersionBase>$(Solution_WisejNETVersionBase)</WisejNETVersionBase>
+		<WisejNETVersionExtensions>$(Solution_WisejNETVersionExtensions)</WisejNETVersionExtensions>
+		<CompleteVersion>$(PasseroVersion).$(WisejNETVersionFlat)</CompleteVersion>
+		<Version>$(CompleteVersion)</Version>
+		<Authors>$(Solution_Authors)</Authors>
+		<Company>$(Solution_Company)</Company>
+		<PackageLicenseExpression>$(Solution_PackageLicenseExpression)</PackageLicenseExpression>
+		<PackageProjectUrl>$(Solution_PackageProjectUrl)</PackageProjectUrl>
+		<RepositoryUrl>$(Solution_RepositoryUrl)</RepositoryUrl>
+		<RepositoryType>$(Solution_RepositoryType)</RepositoryType>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<PackageId>$(Solution_PackageId).HttpHelper</PackageId>
+		<Description>Http support library for Passero Framework</Description>
+		<PackageTags>$(Solution_PackageTags)</PackageTags>
+		<PackageReadmeFile>$(Solution_PackageReadmeFile)</PackageReadmeFile>
+		<PackageOutputPath>$(Solution_PackageOutputPath)</PackageOutputPath>
+	</PropertyGroup>
+
+  <ItemGroup>
+	  <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))'=='net'">
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Windows.Forms"><Aliases>swf</Aliases></Reference>
+    <Reference Include="System.Data.DataSetExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+	  <PackageReference Include="Dapper" Version="$(Solution_DapperVersion)" />
+	  <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.13" />
+	  <!-- Explicit floor for the vulnerable transitive package; keep the HTTP API unchanged. -->
+	  <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="$(Solution_AspNetCoreWebUtilitiesVersion)" />
+	  <PackageReference Include="$(WisejNETFamily)" Version="$(WisejNETVersionBase)" />
+  </ItemGroup>
+
+
+	<ItemGroup Condition="('$(TargetFramework)' == 'net48' or '$(TargetFramework)' == 'net481')">
+		<Reference Include="System.Web" />
+  </ItemGroup>
+
+
+
+
+</Project>

@@ -1,0 +1,91 @@
+<Project>
+
+  <PropertyGroup>
+	  <Solution_TargetFrameworks>net48;net481;net8.0;net9.0;net10.0</Solution_TargetFrameworks>
+	  <TargetFrameworks>net48;net481;net8.0;net9.0;net10.0</TargetFrameworks>
+      <Solution_PasseroVersion>1.0.0</Solution_PasseroVersion>
+      <Solution_WisejNETFamily>Wisej-4</Solution_WisejNETFamily>
+	  <Solution_WisejNETVersion>4.1.7</Solution_WisejNETVersion>
+      <Solution_WisejNETVersionBase>4.1.7</Solution_WisejNETVersionBase>
+	  <Solution_WisejNETVersionExtensions>4.1.7</Solution_WisejNETVersionExtensions>
+      <Solution_WisejNETVersionFlat>$(Solution_WisejNETVersion.Replace('.', ''))</Solution_WisejNETVersionFlat>
+	  <Solution_DapperVersion>2.1.89</Solution_DapperVersion>
+	  <Solution_CompleteVersion>$(Solution_PasseroVersion).$(Solution_WisejNETVersionFlat)</Solution_CompleteVersion>
+      <Solution_Version>$(Solution_CompleteVersion)</Solution_Version>
+      <Solution_Authors>Gabriele Del Giovine</Solution_Authors>
+      <Solution_Company>Gabriele Del Giovine</Solution_Company>
+      <Solution_PackageLicenseExpression>MIT</Solution_PackageLicenseExpression>
+      <Solution_PackageProjectUrl>https://github.com/gdelgiovine/PasseroFramework</Solution_PackageProjectUrl>
+      <Solution_RepositoryUrl>https://github.com/gdelgiovine/PasseroFramework</Solution_RepositoryUrl>
+      <Solution_RepositoryType>git</Solution_RepositoryType>
+      <Solution_GeneratePackageOnBuild>true</Solution_GeneratePackageOnBuild>
+      <Solution_PackageId>Passero.Framework40</Solution_PackageId>
+      <Solution_Description>A MVVM Framework for Wisej.NET</Solution_Description>
+      <Solution_PackageTags>MVVM;Wisej.NET;ORM;passero;framework</Solution_PackageTags>
+      <Solution_PackageReadmeFile>README.md</Solution_PackageReadmeFile>
+      <Solution_PackageOutputPath>..\NugetPackages</Solution_PackageOutputPath>
+  </PropertyGroup>
+
+  <!-- Shared NuGet versions. PackageReference declarations remain in the projects
+       that consume them; importing Directory.Build.props must not add packages
+       to projects where they are not required. Existing Solution_* naming preserved. -->
+  <PropertyGroup>
+    <!-- Data and serialization -->
+    <Solution_DapperColumnMapperVersion>1.3.0</Solution_DapperColumnMapperVersion>
+    <Solution_DapperContribVersion>2.0.78</Solution_DapperContribVersion>
+    <Solution_MicrosoftDataSqlClientVersion>7.1.1</Solution_MicrosoftDataSqlClientVersion>
+    <Solution_MiniExcelVersion>1.46.0</Solution_MiniExcelVersion>
+    <Solution_NewtonsoftJsonVersion>13.0.4</Solution_NewtonsoftJsonVersion>
+    <Solution_MicrosoftVisualBasicVersion>10.3.0</Solution_MicrosoftVisualBasicVersion>
+    <Solution_SystemLinqVersion>4.3.0</Solution_SystemLinqVersion>
+
+    <!-- Reporting: retain distinct NET Framework and modern runtime versions -->
+    <Solution_FastReportVersion>2027.1.0</Solution_FastReportVersion>
+    <!-- FastReport.Compat depends on Roslyn CSharp >=4.0.1; align its
+         selected version with Common/VisualBasic from reporting graph. -->
+    <Solution_RoslynModernVersion>4.8.0</Solution_RoslynModernVersion>
+    <Solution_RoslynNet10Version>5.0.0</Solution_RoslynNet10Version>
+    <Solution_ReportViewerCoreVersion>15.1.33</Solution_ReportViewerCoreVersion>
+    <Solution_ReportViewerCoreTesterVersion>15.1.21</Solution_ReportViewerCoreTesterVersion>
+    <Solution_MicrosoftSqlServerTypesNet48Version>14.0.1016.290</Solution_MicrosoftSqlServerTypesNet48Version>
+    <Solution_MicrosoftSqlServerTypesModernVersion>170.1000.7</Solution_MicrosoftSqlServerTypesModernVersion>
+
+    <!-- Authentication / cryptography / net48 resources -->
+    <Solution_IdentityModelVersion>8.22.0</Solution_IdentityModelVersion>
+    <!-- Phase 22.8: minimum security fixes; reference only in affected projects. -->
+    <Solution_MicrosoftBclCryptographyVersion>10.0.16</Solution_MicrosoftBclCryptographyVersion>
+    <Solution_SystemTextJsonVersion>10.0.16</Solution_SystemTextJsonVersion>
+    <Solution_AspNetCoreWebUtilitiesVersion>2.3.14</Solution_AspNetCoreWebUtilitiesVersion>
+    <Solution_SystemSecurityCryptographyXmlVersion>10.0.14</Solution_SystemSecurityCryptographyXmlVersion>
+    <Solution_SystemResourcesExtensionsVersion>10.0.14</Solution_SystemResourcesExtensionsVersion>
+    <Solution_OpenIdConnectNet8Version>8.0.18</Solution_OpenIdConnectNet8Version>
+    <Solution_OpenIdConnectNet9Version>9.0.18</Solution_OpenIdConnectNet9Version>
+    <Solution_OpenIdConnectNet10Version>10.0.0</Solution_OpenIdConnectNet10Version>
+
+    <!-- ORM packages with coordinated versions per TFM -->
+    <Solution_EntityFramework6Version>6.5.2</Solution_EntityFramework6Version>
+    <Solution_EntityFrameworkCoreNet8Version>8.0.33</Solution_EntityFrameworkCoreNet8Version>
+    <Solution_EntityFrameworkCoreNet9Version>9.0.22</Solution_EntityFrameworkCoreNet9Version>
+    <Solution_EntityFrameworkCoreNet10Version>10.0.14</Solution_EntityFrameworkCoreNet10Version>
+
+    <!-- Database-specific providers present more than once across TFMs -->
+    <Solution_OracleManagedDataAccessCoreVersion>23.26.300</Solution_OracleManagedDataAccessCoreVersion>
+  </PropertyGroup>
+
+
+	
+	
+  <!--
+      Fix CS0433: su net8.0/net9.0 il runtime fornisce già System.Drawing.Common nativo.
+      System.Drawing.Managed è il wrapper Wisej per net48 e non deve essere risolto
+      sui TFM moderni, altrimenti Font/FontStyle/GraphicsUnit/ContentAlignment risultano
+      ambigui e la build fallisce con CS0433.
+  -->
+  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+      <Reference Remove="System.Drawing.Managed" />
+  </ItemGroup>
+
+</Project>
+
+
+

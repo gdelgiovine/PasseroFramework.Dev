@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	  <TargetFrameworks>$(Solution_TargetFrameworks)</TargetFrameworks>
+	  <WisejNETVersion>$(Solution_WisejNETVersion)</WisejNETVersion>
+	  <WisejNETFamily>$(Solution_WisejNETFamily)</WisejNETFamily>
+	  <WisejNETVersionBase>$(Solution_WisejNETVersionBase)</WisejNETVersionBase>
+	  <WisejNETVersionExtensions>$(Solution_WisejNETVersionExtensions)</WisejNETVersionExtensions>
+
+	  <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>PasseroDemo.ViewModels</RootNamespace>
+	  <LangVersion>latest</LangVersion>
+	  <SignAssembly>False</SignAssembly>
+	  <AssemblyOriginatorKeyFile>..\Passero.Framework.PublicKey.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+
+	
+	<ItemGroup>
+    <PackageReference Include="Dapper" Version="$(Solution_DapperVersion)" />
+    <PackageReference Include="Dapper.ColumnMapper" Version="$(Solution_DapperColumnMapperVersion)" />
+    <!-- <PackageReference Include="System.Linq" Version="$(Solution_SystemLinqVersion)" /> -->
+    <PackageReference Include="$(WisejNETFamily)" Version="$(WisejNETVersionBase)" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Passero.Framework\Passero.Framework.csproj" />
+    <ProjectReference Include="..\PasseroDemo.Models\PasseroDemo.Models.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="('$(TargetFramework)' == 'net48' or '$(TargetFramework)' == 'net481')">
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+ 
+
+</Project>

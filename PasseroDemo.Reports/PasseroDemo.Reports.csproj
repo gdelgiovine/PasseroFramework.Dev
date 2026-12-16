@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+
+	<PropertyGroup>
+		<RootNamespace>PasseroDemo.Reports</RootNamespace>
+		<TargetFrameworks>$(Solution_TargetFrameworks)</TargetFrameworks>
+		<WisejNETVersion>$(Solution_WisejNETVersion)</WisejNETVersion>
+		<WisejNETFamily>$(Solution_WisejNETFamily)</WisejNETFamily>
+		<WisejNETVersionBase>$(Solution_WisejNETVersionBase)</WisejNETVersionBase>
+		<WisejNETVersionExtensions>$(Solution_WisejNETVersionExtensions)</WisejNETVersionExtensions>
+		<LangVersion>latest</LangVersion>
+		<SignAssembly>False</SignAssembly>
+		<AssemblyOriginatorKeyFile>..\Passero.Framework.PublicKey.snk</AssemblyOriginatorKeyFile>
+	</PropertyGroup>
+
+	
+
+	<ItemGroup>
+	  <PackageReference Include="$(WisejNETFamily)" Version="$(WisejNETVersionBase)" />
+	  <PackageReference Include="Dapper" Version="$(Solution_DapperVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="My Project\Settings.Designer.vb">
+			<DesignTimeSharedInput>True</DesignTimeSharedInput>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Settings.settings</DependentUpon>
+		</Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="My Project\Settings.settings">
+			<CustomToolNamespace>My</CustomToolNamespace>
+			<Generator>SettingsSingleFileGenerator</Generator>
+			<LastGenOutput>Settings.Designer.vb</LastGenOutput>
+		</None>
+	</ItemGroup>
+
+
+
+	
+	
+
+</Project>

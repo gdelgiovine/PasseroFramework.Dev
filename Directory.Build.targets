@@ -1,0 +1,14 @@
+<Project>
+  <!-- The public repo's original project package files remain untouched.
+       SDK-style net48 projects containing non-string .resx assets need this
+       setting when compiled using dotnet MSBuild rather than legacy MSBuild. -->
+  <PropertyGroup>
+    <PasseroNet48PreserializedResources Condition="('$(TargetFramework)' == 'net48' or '$(TargetFramework)' == 'net481') and ('$(MSBuildProjectName)' == 'Passero.Framework.Controls' or '$(MSBuildProjectName)' == 'Passero.Framework.FRReports' or '$(MSBuildProjectName)' == 'Passero.Framework.SSRSReports' or '$(MSBuildProjectName)' == 'PasseroDemo.Views' or '$(MSBuildProjectName)' == 'PasseroDemo.Application')">true</PasseroNet48PreserializedResources>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PasseroNet48PreserializedResources)' == 'true'">
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PasseroNet48PreserializedResources)' == 'true'">
+    <PackageReference Include="System.Resources.Extensions" Version="$(Solution_SystemResourcesExtensionsVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,1800 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="Wisej.Framework" name="Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171" />
+  <data name="SplitContainer.Anchor" type="Wisej.Web.AnchorStyles, Wisej.Framework">
+    <value>Top, Bottom, Left, Right</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="SplitContainer.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="SplitContainer.Orientation" type="Wisej.Web.Orientation, Wisej.Framework">
+    <value>Horizontal</value>
+  </data>
+  <data name="PanelReportInfo.AutoSizeMode" type="Wisej.Web.AutoSizeMode, Wisej.Framework">
+    <value>GrowAndShrink</value>
+  </data>
+  <data name="txtReportTitle.LabelText" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="txtReportTitle.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="txtReportTitle.Size" type="System.Drawing.Size, System.Drawing">
+    <value>271, 47</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="txtReportTitle.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;txtReportTitle.Name" xml:space="preserve">
+    <value>txtReportTitle</value>
+  </data>
+  <data name="&gt;&gt;txtReportTitle.Type" xml:space="preserve">
+    <value>Wisej.Web.TextBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;txtReportTitle.Parent" xml:space="preserve">
+    <value>PanelReportInfo</value>
+  </data>
+  <data name="&gt;&gt;txtReportTitle.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtReportDescription.LabelText" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="txtReportDescription.Location" type="System.Drawing.Point, System.Drawing">
+    <value>280, 3</value>
+  </data>
+  <data name="txtReportDescription.Size" type="System.Drawing.Size, System.Drawing">
+    <value>502, 47</value>
+  </data>
+  <data name="txtReportDescription.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;txtReportDescription.Name" xml:space="preserve">
+    <value>txtReportDescription</value>
+  </data>
+  <data name="&gt;&gt;txtReportDescription.Type" xml:space="preserve">
+    <value>Wisej.Web.TextBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;txtReportDescription.Parent" xml:space="preserve">
+    <value>PanelReportInfo</value>
+  </data>
+  <data name="&gt;&gt;txtReportDescription.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="PanelReportInfo.Dock" type="Wisej.Web.DockStyle, Wisej.Framework">
+    <value>Top</value>
+  </data>
+  <data name="PanelReportInfo.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="PanelReportInfo.Size" type="System.Drawing.Size, System.Drawing">
+    <value>785, 54</value>
+  </data>
+  <data name="PanelReportInfo.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="&gt;&gt;PanelReportInfo.Name" xml:space="preserve">
+    <value>PanelReportInfo</value>
+  </data>
+  <data name="&gt;&gt;PanelReportInfo.Type" xml:space="preserve">
+    <value>Wisej.Web.FlowLayoutPanel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;PanelReportInfo.Parent" xml:space="preserve">
+    <value>PanelReportViewer</value>
+  </data>
+  <data name="&gt;&gt;PanelReportInfo.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtRenderError.Location" type="System.Drawing.Point, System.Drawing">
+    <value>428, 112</value>
+  </data>
+  <data name="txtRenderError.Multiline" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="txtRenderError.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 30</value>
+  </data>
+  <data name="txtRenderError.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="txtRenderError.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtRenderError.Name" xml:space="preserve">
+    <value>txtRenderError</value>
+  </data>
+  <data name="&gt;&gt;txtRenderError.Type" xml:space="preserve">
+    <value>Wisej.Web.TextBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;txtRenderError.Parent" xml:space="preserve">
+    <value>PanelReportViewer</value>
+  </data>
+  <data name="&gt;&gt;txtRenderError.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="AspNetPanel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 77</value>
+  </data>
+  <data name="AspNetPanel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>158, 64</value>
+  </data>
+  <data name="AspNetPanel.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="AspNetPanel.Text" xml:space="preserve">
+    <value>AspNetPanel</value>
+  </data>
+  <data name="AspNetPanel.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;AspNetPanel.Name" xml:space="preserve">
+    <value>AspNetPanel</value>
+  </data>
+  <data name="&gt;&gt;AspNetPanel.Type" xml:space="preserve">
+    <value>Wisej.Web.AspNetPanel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;AspNetPanel.Parent" xml:space="preserve">
+    <value>PanelReportViewer</value>
+  </data>
+  <data name="&gt;&gt;AspNetPanel.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="WebBrowser.Location" type="System.Drawing.Point, System.Drawing">
+    <value>167, 78</value>
+  </data>
+  <data name="WebBrowser.Size" type="System.Drawing.Size, System.Drawing">
+    <value>95, 64</value>
+  </data>
+  <data name="WebBrowser.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="WebBrowser.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;WebBrowser.Name" xml:space="preserve">
+    <value>WebBrowser</value>
+  </data>
+  <data name="&gt;&gt;WebBrowser.Type" xml:space="preserve">
+    <value>Wisej.Web.WebBrowser, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;WebBrowser.Parent" xml:space="preserve">
+    <value>PanelReportViewer</value>
+  </data>
+  <data name="&gt;&gt;WebBrowser.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="PdfViewer.Location" type="System.Drawing.Point, System.Drawing">
+    <value>268, 78</value>
+  </data>
+  <data name="PdfViewer.Size" type="System.Drawing.Size, System.Drawing">
+    <value>154, 64</value>
+  </data>
+  <data name="PdfViewer.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;PdfViewer.Name" xml:space="preserve">
+    <value>PdfViewer</value>
+  </data>
+  <data name="&gt;&gt;PdfViewer.Type" xml:space="preserve">
+    <value>Wisej.Web.PdfViewer, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;PdfViewer.Parent" xml:space="preserve">
+    <value>PanelReportViewer</value>
+  </data>
+  <data name="&gt;&gt;PdfViewer.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="PanelReportViewer.Location" type="System.Drawing.Point, System.Drawing">
+    <value>16, 18</value>
+  </data>
+  <data name="PanelReportViewer.Size" type="System.Drawing.Size, System.Drawing">
+    <value>785, 215</value>
+  </data>
+  <data name="PanelReportViewer.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="PanelReportViewer.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;PanelReportViewer.Name" xml:space="preserve">
+    <value>PanelReportViewer</value>
+  </data>
+  <data name="&gt;&gt;PanelReportViewer.Type" xml:space="preserve">
+    <value>Wisej.Web.Panel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;PanelReportViewer.Parent" xml:space="preserve">
+    <value>SplitContainer.Panel1</value>
+  </data>
+  <data name="&gt;&gt;PanelReportViewer.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="SplitContainer.Panel1.Text" xml:space="preserve">
+    <value>Report Viewer</value>
+  </data>
+  <data name="componentTool1.ImageSource" xml:space="preserve">
+    <value>icon-refresh</value>
+  </data>
+  <data name="componentTool1.ToolTipText" xml:space="preserve">
+    <value>Refresh Report Data</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel1.Name" xml:space="preserve">
+    <value>SplitContainer.Panel1</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel1.Type" xml:space="preserve">
+    <value>Wisej.Web.SplitterPanel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel1.Parent" xml:space="preserve">
+    <value>SplitContainer</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <metadata name="ReportGrid.ShowSampleData" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>False</value>
+  </metadata>
+  <data name="ReportGrid.Anchor" type="Wisej.Web.AnchorStyles, Wisej.Framework">
+    <value>Top, Bottom, Left, Right</value>
+  </data>
+  <data name="dgvcReportName.HeaderText" xml:space="preserve">
+    <value>Report Name</value>
+  </data>
+  <data name="dgvcReportDescription.HeaderText" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="dgvcReportFileName.HeaderText" xml:space="preserve">
+    <value>Report FileName</value>
+  </data>
+  <data name="dgvcReportFileName.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ReportGrid.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 5</value>
+  </data>
+  <data name="ReportGrid.RowHeadersWidth" type="System.Int32, mscorlib">
+    <value>24</value>
+  </data>
+  <data name="ReportGrid.Size" type="System.Drawing.Size, System.Drawing">
+    <value>887, 98</value>
+  </data>
+  <data name="ReportGrid.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;ReportGrid.Name" xml:space="preserve">
+    <value>ReportGrid</value>
+  </data>
+  <data name="&gt;&gt;ReportGrid.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridView, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;ReportGrid.Parent" xml:space="preserve">
+    <value>TabPageReports</value>
+  </data>
+  <data name="&gt;&gt;ReportGrid.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="TabPageReports.Hidden" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="TabPageReports.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="TabPageReports.Size" type="System.Drawing.Size, System.Drawing">
+    <value>896, 110</value>
+  </data>
+  <data name="TabPageReports.Text" xml:space="preserve">
+    <value>Avalaible Reports</value>
+  </data>
+  <data name="&gt;&gt;TabPageReports.Name" xml:space="preserve">
+    <value>TabPageReports</value>
+  </data>
+  <data name="&gt;&gt;TabPageReports.Type" xml:space="preserve">
+    <value>Wisej.Web.TabPage, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;TabPageReports.Parent" xml:space="preserve">
+    <value>TabControl</value>
+  </data>
+  <data name="&gt;&gt;TabPageReports.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <metadata name="QueryGrid.ShowSampleData" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>False</value>
+  </metadata>
+  <data name="QueryGrid.Anchor" type="Wisej.Web.AnchorStyles, Wisej.Framework">
+    <value>Top, Bottom, Left, Right</value>
+  </data>
+  <data name="dgvcNomeCampo.HeaderText" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="dgvcValoreCampo.HeaderText" xml:space="preserve">
+    <value>Value/Conditions</value>
+  </data>
+  <data name="dgvcQueryColumn.HeaderText" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="dgvcQueryColumn.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="QueryGrid.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 30</value>
+  </data>
+  <data name="QueryGrid.RowHeadersWidth" type="System.Int32, mscorlib">
+    <value>24</value>
+  </data>
+  <data name="QueryGrid.Size" type="System.Drawing.Size, System.Drawing">
+    <value>882, 72</value>
+  </data>
+  <data name="QueryGrid.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;QueryGrid.Name" xml:space="preserve">
+    <value>QueryGrid</value>
+  </data>
+  <data name="&gt;&gt;QueryGrid.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridView, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;QueryGrid.Parent" xml:space="preserve">
+    <value>TabPageReportQuery</value>
+  </data>
+  <data name="&gt;&gt;QueryGrid.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="chkLikeOperator.AutoSize" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="chkLikeOperator.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="chkLikeOperator.Size" type="System.Drawing.Size, System.Drawing">
+    <value>194, 21</value>
+  </data>
+  <data name="chkLikeOperator.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="chkLikeOperator.Text" xml:space="preserve">
+    <value>Use CONTAINS operator</value>
+  </data>
+  <data name="&gt;&gt;chkLikeOperator.Name" xml:space="preserve">
+    <value>chkLikeOperator</value>
+  </data>
+  <data name="&gt;&gt;chkLikeOperator.Type" xml:space="preserve">
+    <value>Wisej.Web.CheckBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;chkLikeOperator.Parent" xml:space="preserve">
+    <value>TabPageReportQuery</value>
+  </data>
+  <data name="&gt;&gt;chkLikeOperator.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="TabPageReportQuery.Hidden" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="TabPageReportQuery.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="TabPageReportQuery.Size" type="System.Drawing.Size, System.Drawing">
+    <value>896, 110</value>
+  </data>
+  <data name="TabPageReportQuery.Text" xml:space="preserve">
+    <value>Search Criteria</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportQuery.Name" xml:space="preserve">
+    <value>TabPageReportQuery</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportQuery.Type" xml:space="preserve">
+    <value>Wisej.Web.TabPage, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportQuery.Parent" xml:space="preserve">
+    <value>TabControl</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportQuery.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="flowLayoutPanel1.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lstSortColumns.LabelText" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="lstSortColumns.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="lstSortColumns.Size" type="System.Drawing.Size, System.Drawing">
+    <value>173, 101</value>
+  </data>
+  <data name="lstSortColumns.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="componentTool2.ImageSource" xml:space="preserve">
+    <value>scrollbar-arrow-left</value>
+  </data>
+  <data name="componentTool2.ToolTipText" xml:space="preserve">
+    <value>Remove from Sort List</value>
+  </data>
+  <data name="componentTool3.ImageSource" xml:space="preserve">
+    <value>scrollbar-arrow-right</value>
+  </data>
+  <data name="componentTool3.ToolTipText" xml:space="preserve">
+    <value>Add to Sort List</value>
+  </data>
+  <data name="&gt;&gt;lstSortColumns.Name" xml:space="preserve">
+    <value>lstSortColumns</value>
+  </data>
+  <data name="&gt;&gt;lstSortColumns.Type" xml:space="preserve">
+    <value>Wisej.Web.ListBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;lstSortColumns.Parent" xml:space="preserve">
+    <value>flowLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;lstSortColumns.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="btnSortRemove.ImageSource" xml:space="preserve">
+    <value>scrollbar-arrow-left</value>
+  </data>
+  <data name="btnSortRemove.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="btnSortRemove.Size" type="System.Drawing.Size, System.Drawing">
+    <value>36, 25</value>
+  </data>
+  <data name="btnSortRemove.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;btnSortRemove.Name" xml:space="preserve">
+    <value>btnSortRemove</value>
+  </data>
+  <data name="&gt;&gt;btnSortRemove.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;btnSortRemove.Parent" xml:space="preserve">
+    <value>panel1</value>
+  </data>
+  <data name="&gt;&gt;btnSortRemove.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="btnSortAdd.ImageSource" xml:space="preserve">
+    <value>scrollbar-arrow-right</value>
+  </data>
+  <data name="btnSortAdd.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 31</value>
+  </data>
+  <data name="btnSortAdd.Size" type="System.Drawing.Size, System.Drawing">
+    <value>36, 25</value>
+  </data>
+  <data name="btnSortAdd.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;btnSortAdd.Name" xml:space="preserve">
+    <value>btnSortAdd</value>
+  </data>
+  <data name="&gt;&gt;btnSortAdd.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;btnSortAdd.Parent" xml:space="preserve">
+    <value>panel1</value>
+  </data>
+  <data name="&gt;&gt;btnSortAdd.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="panel1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>182, 3</value>
+  </data>
+  <data name="panel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 61</value>
+  </data>
+  <data name="panel1.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;panel1.Name" xml:space="preserve">
+    <value>panel1</value>
+  </data>
+  <data name="&gt;&gt;panel1.Type" xml:space="preserve">
+    <value>Wisej.Web.Panel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;panel1.Parent" xml:space="preserve">
+    <value>flowLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;panel1.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="btnSortUp.ImageSource" xml:space="preserve">
+    <value>scrollbar-arrow-up</value>
+  </data>
+  <data name="btnSortUp.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="btnSortUp.Size" type="System.Drawing.Size, System.Drawing">
+    <value>36, 25</value>
+  </data>
+  <data name="btnSortUp.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="&gt;&gt;btnSortUp.Name" xml:space="preserve">
+    <value>btnSortUp</value>
+  </data>
+  <data name="&gt;&gt;btnSortUp.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;btnSortUp.Parent" xml:space="preserve">
+    <value>panel2</value>
+  </data>
+  <data name="&gt;&gt;btnSortUp.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="btnSortDown.ImageSource" xml:space="preserve">
+    <value>scrollbar-arrow-down</value>
+  </data>
+  <data name="btnSortDown.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 31</value>
+  </data>
+  <data name="btnSortDown.Size" type="System.Drawing.Size, System.Drawing">
+    <value>36, 25</value>
+  </data>
+  <data name="btnSortDown.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="&gt;&gt;btnSortDown.Name" xml:space="preserve">
+    <value>btnSortDown</value>
+  </data>
+  <data name="&gt;&gt;btnSortDown.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;btnSortDown.Parent" xml:space="preserve">
+    <value>panel2</value>
+  </data>
+  <data name="&gt;&gt;btnSortDown.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="panel2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>230, 3</value>
+  </data>
+  <data name="panel2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 59</value>
+  </data>
+  <data name="panel2.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="panel2.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;panel2.Name" xml:space="preserve">
+    <value>panel2</value>
+  </data>
+  <data name="&gt;&gt;panel2.Type" xml:space="preserve">
+    <value>Wisej.Web.Panel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;panel2.Parent" xml:space="preserve">
+    <value>flowLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;panel2.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <metadata name="dgv_SelectedSortColumns.ShowSampleData" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>False</value>
+  </metadata>
+  <data name="dgvc_SelectedSortColumns_position.HeaderText" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_name.HeaderText" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_name.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_friendlyname.HeaderText" xml:space="preserve">
+    <value>FriendlyName</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_friendlyname.MinimumWidth" type="System.Int32, mscorlib">
+    <value>200</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_friendlyname.Width" type="System.Int32, mscorlib">
+    <value>200</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_ascdesc.HeaderText" xml:space="preserve">
+    <value>AscDesc</value>
+  </data>
+  <data name="dgvc_SelectedSortColumns_ascdesc.MinimumWidth" type="System.Int32, mscorlib">
+    <value>100</value>
+  </data>
+  <data name="dgv_SelectedSortColumns.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 110</value>
+  </data>
+  <data name="dgv_SelectedSortColumns.RowHeadersWidth" type="System.Int32, mscorlib">
+    <value>20</value>
+  </data>
+  <data name="dgv_SelectedSortColumns.Size" type="System.Drawing.Size, System.Drawing">
+    <value>607, 101</value>
+  </data>
+  <data name="dgv_SelectedSortColumns.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="componentTool4.ImageSource" xml:space="preserve">
+    <value>spinner-up</value>
+  </data>
+  <data name="componentTool4.ToolTipText" xml:space="preserve">
+    <value>Move Up</value>
+  </data>
+  <data name="componentTool5.ImageSource" xml:space="preserve">
+    <value>spinner-down</value>
+  </data>
+  <data name="componentTool5.ToolTipText" xml:space="preserve">
+    <value>Move Down</value>
+  </data>
+  <data name="&gt;&gt;dgv_SelectedSortColumns.Name" xml:space="preserve">
+    <value>dgv_SelectedSortColumns</value>
+  </data>
+  <data name="&gt;&gt;dgv_SelectedSortColumns.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridView, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgv_SelectedSortColumns.Parent" xml:space="preserve">
+    <value>flowLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;dgv_SelectedSortColumns.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="flowLayoutPanel1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="flowLayoutPanel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>890, 101</value>
+  </data>
+  <data name="flowLayoutPanel1.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanel1.Name" xml:space="preserve">
+    <value>flowLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanel1.Type" xml:space="preserve">
+    <value>Wisej.Web.FlowLayoutPanel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanel1.Parent" xml:space="preserve">
+    <value>TabPageReportSort</value>
+  </data>
+  <data name="&gt;&gt;flowLayoutPanel1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="TabPageReportSort.Hidden" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="TabPageReportSort.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="TabPageReportSort.Size" type="System.Drawing.Size, System.Drawing">
+    <value>896, 110</value>
+  </data>
+  <data name="TabPageReportSort.Text" xml:space="preserve">
+    <value>Report Sorting</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportSort.Name" xml:space="preserve">
+    <value>TabPageReportSort</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportSort.Type" xml:space="preserve">
+    <value>Wisej.Web.TabPage, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportSort.Parent" xml:space="preserve">
+    <value>TabControl</value>
+  </data>
+  <data name="&gt;&gt;TabPageReportSort.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="rbExcel.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="rbExcel.Size" type="System.Drawing.Size, System.Drawing">
+    <value>91, 23</value>
+  </data>
+  <data name="rbExcel.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="rbExcel.Text" xml:space="preserve">
+    <value>Excel  (.xls)</value>
+  </data>
+  <data name="&gt;&gt;rbExcel.Name" xml:space="preserve">
+    <value>rbExcel</value>
+  </data>
+  <data name="&gt;&gt;rbExcel.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbExcel.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbExcel.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="rbEXCELXML.Location" type="System.Drawing.Point, System.Drawing">
+    <value>100, 3</value>
+  </data>
+  <data name="rbEXCELXML.Size" type="System.Drawing.Size, System.Drawing">
+    <value>94, 23</value>
+  </data>
+  <data name="rbEXCELXML.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="rbEXCELXML.Text" xml:space="preserve">
+    <value>Excel (.xlsx)</value>
+  </data>
+  <data name="&gt;&gt;rbEXCELXML.Name" xml:space="preserve">
+    <value>rbEXCELXML</value>
+  </data>
+  <data name="&gt;&gt;rbEXCELXML.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbEXCELXML.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbEXCELXML.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="rbWord.Location" type="System.Drawing.Point, System.Drawing">
+    <value>200, 3</value>
+  </data>
+  <data name="rbWord.Size" type="System.Drawing.Size, System.Drawing">
+    <value>97, 23</value>
+  </data>
+  <data name="rbWord.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="rbWord.Text" xml:space="preserve">
+    <value>Word (.doc)</value>
+  </data>
+  <data name="&gt;&gt;rbWord.Name" xml:space="preserve">
+    <value>rbWord</value>
+  </data>
+  <data name="&gt;&gt;rbWord.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbWord.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbWord.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="rbWORDXML.Location" type="System.Drawing.Point, System.Drawing">
+    <value>303, 3</value>
+  </data>
+  <data name="rbWORDXML.Size" type="System.Drawing.Size, System.Drawing">
+    <value>103, 23</value>
+  </data>
+  <data name="rbWORDXML.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="rbWORDXML.Text" xml:space="preserve">
+    <value>Word (.docx)</value>
+  </data>
+  <data name="&gt;&gt;rbWORDXML.Name" xml:space="preserve">
+    <value>rbWORDXML</value>
+  </data>
+  <data name="&gt;&gt;rbWORDXML.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbWORDXML.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbWORDXML.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="rbHTML.Location" type="System.Drawing.Point, System.Drawing">
+    <value>412, 3</value>
+  </data>
+  <data name="rbHTML.Size" type="System.Drawing.Size, System.Drawing">
+    <value>64, 23</value>
+  </data>
+  <data name="rbHTML.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="rbHTML.Text" xml:space="preserve">
+    <value>HTML</value>
+  </data>
+  <data name="&gt;&gt;rbHTML.Name" xml:space="preserve">
+    <value>rbHTML</value>
+  </data>
+  <data name="&gt;&gt;rbHTML.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbHTML.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbHTML.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="rbMHTML.Location" type="System.Drawing.Point, System.Drawing">
+    <value>482, 3</value>
+  </data>
+  <data name="rbMHTML.Size" type="System.Drawing.Size, System.Drawing">
+    <value>76, 23</value>
+  </data>
+  <data name="rbMHTML.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="rbMHTML.Text" xml:space="preserve">
+    <value>MHTML</value>
+  </data>
+  <data name="&gt;&gt;rbMHTML.Name" xml:space="preserve">
+    <value>rbMHTML</value>
+  </data>
+  <data name="&gt;&gt;rbMHTML.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbMHTML.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbMHTML.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="rbIMAGEEMF.Location" type="System.Drawing.Point, System.Drawing">
+    <value>564, 3</value>
+  </data>
+  <data name="rbIMAGEEMF.Size" type="System.Drawing.Size, System.Drawing">
+    <value>103, 23</value>
+  </data>
+  <data name="rbIMAGEEMF.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="rbIMAGEEMF.Text" xml:space="preserve">
+    <value>Image (.emf)</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGEEMF.Name" xml:space="preserve">
+    <value>rbIMAGEEMF</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGEEMF.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGEEMF.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGEEMF.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="rbIMAGETIFF.Location" type="System.Drawing.Point, System.Drawing">
+    <value>673, 3</value>
+  </data>
+  <data name="rbIMAGETIFF.Size" type="System.Drawing.Size, System.Drawing">
+    <value>97, 23</value>
+  </data>
+  <data name="rbIMAGETIFF.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="rbIMAGETIFF.Text" xml:space="preserve">
+    <value>Image (.tiff)</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGETIFF.Name" xml:space="preserve">
+    <value>rbIMAGETIFF</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGETIFF.Type" xml:space="preserve">
+    <value>Wisej.Web.RadioButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGETIFF.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;rbIMAGETIFF.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="btnExport.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 32</value>
+  </data>
+  <data name="btnExport.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 27</value>
+  </data>
+  <data name="btnExport.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="btnExport.Text" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="&gt;&gt;btnExport.Name" xml:space="preserve">
+    <value>btnExport</value>
+  </data>
+  <data name="&gt;&gt;btnExport.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;btnExport.Parent" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;btnExport.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="PanelExport.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="PanelExport.Size" type="System.Drawing.Size, System.Drawing">
+    <value>890, 101</value>
+  </data>
+  <data name="PanelExport.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="&gt;&gt;PanelExport.Name" xml:space="preserve">
+    <value>PanelExport</value>
+  </data>
+  <data name="&gt;&gt;PanelExport.Type" xml:space="preserve">
+    <value>Wisej.Web.FlowLayoutPanel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;PanelExport.Parent" xml:space="preserve">
+    <value>TabPageExport</value>
+  </data>
+  <data name="&gt;&gt;PanelExport.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="TabPageExport.Hidden" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="TabPageExport.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="TabPageExport.Size" type="System.Drawing.Size, System.Drawing">
+    <value>896, 110</value>
+  </data>
+  <data name="TabPageExport.Text" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="&gt;&gt;TabPageExport.Name" xml:space="preserve">
+    <value>TabPageExport</value>
+  </data>
+  <data name="&gt;&gt;TabPageExport.Type" xml:space="preserve">
+    <value>Wisej.Web.TabPage, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;TabPageExport.Parent" xml:space="preserve">
+    <value>TabControl</value>
+  </data>
+  <data name="&gt;&gt;TabPageExport.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="Button2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>359, 6</value>
+  </data>
+  <data name="Button2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 28</value>
+  </data>
+  <data name="Button2.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="Button2.Text" xml:space="preserve">
+    <value>Button2</value>
+  </data>
+  <data name="Button2.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;Button2.Name" xml:space="preserve">
+    <value>Button2</value>
+  </data>
+  <data name="&gt;&gt;Button2.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;Button2.Parent" xml:space="preserve">
+    <value>TabPageDebug</value>
+  </data>
+  <data name="&gt;&gt;Button2.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtDebug.AutoSize" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="txtDebug.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 6</value>
+  </data>
+  <data name="txtDebug.Multiline" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="txtDebug.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 23</value>
+  </data>
+  <data name="txtDebug.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="txtDebug.Text" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="txtDebug.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtDebug.Name" xml:space="preserve">
+    <value>txtDebug</value>
+  </data>
+  <data name="&gt;&gt;txtDebug.Type" xml:space="preserve">
+    <value>Wisej.Web.TextBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;txtDebug.Parent" xml:space="preserve">
+    <value>TabPageDebug</value>
+  </data>
+  <data name="&gt;&gt;txtDebug.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="Button1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>253, 4</value>
+  </data>
+  <data name="Button1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 28</value>
+  </data>
+  <data name="Button1.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="Button1.Text" xml:space="preserve">
+    <value>Button1</value>
+  </data>
+  <data name="Button1.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;Button1.Name" xml:space="preserve">
+    <value>Button1</value>
+  </data>
+  <data name="&gt;&gt;Button1.Type" xml:space="preserve">
+    <value>Wisej.Web.Button, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;Button1.Parent" xml:space="preserve">
+    <value>TabPageDebug</value>
+  </data>
+  <data name="&gt;&gt;Button1.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="cmbRecords.Items" xml:space="preserve">
+    <value>100</value>
+  </data>
+  <data name="cmbRecords.Items1" xml:space="preserve">
+    <value>500</value>
+  </data>
+  <data name="cmbRecords.Items2" xml:space="preserve">
+    <value>1000</value>
+  </data>
+  <data name="cmbRecords.Items3" xml:space="preserve">
+    <value>2000</value>
+  </data>
+  <data name="cmbRecords.Items4" xml:space="preserve">
+    <value>5000</value>
+  </data>
+  <data name="cmbRecords.Items5" xml:space="preserve">
+    <value>10000</value>
+  </data>
+  <data name="cmbRecords.Location" type="System.Drawing.Point, System.Drawing">
+    <value>179, 6</value>
+  </data>
+  <data name="cmbRecords.Size" type="System.Drawing.Size, System.Drawing">
+    <value>68, 30</value>
+  </data>
+  <data name="cmbRecords.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="cmbRecords.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;cmbRecords.Name" xml:space="preserve">
+    <value>cmbRecords</value>
+  </data>
+  <data name="&gt;&gt;cmbRecords.Type" xml:space="preserve">
+    <value>Wisej.Web.ComboBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;cmbRecords.Parent" xml:space="preserve">
+    <value>TabPageDebug</value>
+  </data>
+  <data name="&gt;&gt;cmbRecords.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="TabPageDebug.Hidden" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="TabPageDebug.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="TabPageDebug.Size" type="System.Drawing.Size, System.Drawing">
+    <value>896, 110</value>
+  </data>
+  <data name="TabPageDebug.Text" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="&gt;&gt;TabPageDebug.Name" xml:space="preserve">
+    <value>TabPageDebug</value>
+  </data>
+  <data name="&gt;&gt;TabPageDebug.Type" xml:space="preserve">
+    <value>Wisej.Web.TabPage, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;TabPageDebug.Parent" xml:space="preserve">
+    <value>TabControl</value>
+  </data>
+  <data name="&gt;&gt;TabPageDebug.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="TabControl.Dock" type="Wisej.Web.DockStyle, Wisej.Framework">
+    <value>Fill</value>
+  </data>
+  <data name="TabControl.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="TabControl.Size" type="System.Drawing.Size, System.Drawing">
+    <value>898, 151</value>
+  </data>
+  <data name="TabControl.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;TabControl.Name" xml:space="preserve">
+    <value>TabControl</value>
+  </data>
+  <data name="&gt;&gt;TabControl.Type" xml:space="preserve">
+    <value>Wisej.Web.TabControl, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;TabControl.Parent" xml:space="preserve">
+    <value>SplitContainer.Panel2</value>
+  </data>
+  <data name="&gt;&gt;TabControl.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="SplitContainer.Panel2.Text" xml:space="preserve">
+    <value>Report Manager</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel2.Name" xml:space="preserve">
+    <value>SplitContainer.Panel2</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel2.Type" xml:space="preserve">
+    <value>Wisej.Web.SplitterPanel, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel2.Parent" xml:space="preserve">
+    <value>SplitContainer</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Panel2.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="SplitContainer.Size" type="System.Drawing.Size, System.Drawing">
+    <value>898, 584</value>
+  </data>
+  <data name="SplitContainer.SplitterDistance" type="System.Int32, mscorlib">
+    <value>389</value>
+  </data>
+  <data name="SplitContainer.SplitterWidth" type="System.Int32, mscorlib">
+    <value>16</value>
+  </data>
+  <data name="SplitContainer.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Name" xml:space="preserve">
+    <value>SplitContainer</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Type" xml:space="preserve">
+    <value>Wisej.Web.SplitContainer, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;SplitContainer.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="bFirst.ImageSource" xml:space="preserve">
+    <value>icon-first</value>
+  </data>
+  <data name="bFirst.Text" xml:space="preserve">
+    <value>First</value>
+  </data>
+  <data name="bPrev.ImageSource" xml:space="preserve">
+    <value>icon-left</value>
+  </data>
+  <data name="bPrev.Text" xml:space="preserve">
+    <value>Prev.</value>
+  </data>
+  <data name="RecordLabel.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="RecordLabel.Text" xml:space="preserve">
+    <value>0&lt;br&gt;0</value>
+  </data>
+  <data name="bNext.ImageSource" xml:space="preserve">
+    <value>icon-right</value>
+  </data>
+  <data name="bNext.Text" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="bLast.ImageSource" xml:space="preserve">
+    <value>icon-last</value>
+  </data>
+  <data name="bLast.Text" xml:space="preserve">
+    <value>Last</value>
+  </data>
+  <data name="bRefresh.ImageSource" xml:space="preserve">
+    <value>icon-redo</value>
+  </data>
+  <data name="bRefresh.Text" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="bDelete.ImageSource" xml:space="preserve">
+    <value>tab-close</value>
+  </data>
+  <data name="bDelete.Text" xml:space="preserve">
+    <value>Reset Filters</value>
+  </data>
+  <data name="Records.Text" xml:space="preserve">
+    <value>Max Rows</value>
+  </data>
+  <data name="bPrint.ImageSource" xml:space="preserve">
+    <value>icon-print</value>
+  </data>
+  <data name="bPrint.Text" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="bSave.ImageSource" xml:space="preserve">
+    <value>icon-check</value>
+  </data>
+  <data name="bSave.Text" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="bSaveQBE.ImageSource" xml:space="preserve">
+    <value>icon-save</value>
+  </data>
+  <data name="bSaveQBE.Text" xml:space="preserve">
+    <value>Save Filters</value>
+  </data>
+  <data name="bLoadQBE.ImageSource" xml:space="preserve">
+    <value>icon-open</value>
+  </data>
+  <data name="bLoadQBE.Text" xml:space="preserve">
+    <value>Load Filters</value>
+  </data>
+  <data name="bClose.ImageSource" xml:space="preserve">
+    <value>icon-exit</value>
+  </data>
+  <data name="bClose.Text" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="NavBar.Dock" type="Wisej.Web.DockStyle, Wisej.Framework">
+    <value>Bottom</value>
+  </data>
+  <data name="NavBar.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 591</value>
+  </data>
+  <data name="NavBar.Size" type="System.Drawing.Size, System.Drawing">
+    <value>898, 44</value>
+  </data>
+  <data name="NavBar.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;NavBar.Name" xml:space="preserve">
+    <value>NavBar</value>
+  </data>
+  <data name="&gt;&gt;NavBar.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBar, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;NavBar.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;NavBar.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="pbEngineLogo.Anchor" type="Wisej.Web.AnchorStyles, Wisej.Framework">
+    <value>Bottom, Right</value>
+  </data>
+  <data name="pbEngineLogo.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6CAIAAAAHjs1qAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        vAAADrwBlbxySQAAN5pJREFUeF7tnWl4W8W5gPvrdmNpC2QhYQskQChtQ2lYbwuFkEAvEEpJubSl3BJI
+        KQkBQhayQjaykUD22M7m3Ukcx7udOF7lVbKszZZsSdZmrbbsI2+SbOfxfaRJhvGcRUeyTGRr3uf88hkd
+        nyd+M5r55ptvfjBMIEQNP8B/QCBMXIjuhCiC6E6IIojuYcNms8nl8pLiYq1Wi98jRAZE99FCUZREIrlY
+        WJifl1dYUHDp4kWBQIA3IkQGRPcQ6erqkkqlhYWFmRcuZGdn5+bkCAQCvV5fU1NTVFRktVjwDxAiAKJ7
+        cHi9XpVKVVhYePbs2fT09IyMjNKSklattr+/HzRobm4uKioSi8X4JwkRANGdL0ajsay0NCkpKSUlJS0t
+        LS83VyqR9PX1Yc0MBkNRUVFJcXFPTw92i3DdIboHoKenp7amJjkp6fTp04kJCUlJSTU1NW1tbXi7a3R2
+        dgLdVSoVfo9wvSG6M+PxeFQqVfq5c3GxsSeOHz918mR6erpSqfR6vXhTGkB3gUAwODiI3yNcV4juOC6X
+        q6K8/Hhc3NEjR2KOHYuLjU1LS1Or1Xg7dmpra0uKi0tLSzm+BAjXBaL7d2g0mnNnz+7/9tuDBw4cPnTo
+        6JEjKcnJzc3NeLtANDc3A93r6urwe4TrCtHdh1wuj4mJ2bt37zf79gHdE+LjQx58d3Z2At3Ly8spisJv
+        E64f0a67VCo9euTIrl279uzZA3Q/dvRobW0t3i5IqquqgO5KpRK/R7h+RK/uNqs1MSFh+/btO3fsgLpf
+        LCz0eDx40+BRq9VAd4FAEJYHEsJCNOrudrsLCgq2bN68betWVPfCggKTyYS3Dgm32w11NxqN+G3CdSLq
+        dG9tbd23d++XX3xB1x2O3U+fPn3hwgWhUCiXySwWC5/gI516kQjoXl9fj98jXCeiS/fcnJwN69dv2rgR
+        0z0lJeXAgQPoVBVEZkAg8sTx40lJSYWFhUKhUKlU2u323t5e/NE0bDYb0L2qqsrhcOC3CdeDaNG9s7Nz
+        /7ffrlu7Fuoec+yYzWZLTEzcuWPHqZMnPR6PyWSqrq5OT0+n637q5Em4qgqSCM6ePVteXl4vEqmUyo6O
+        DpfLhf/K4eGqqiqge1NTE36PcD2ICt21Gs0XmzZ9vmYN1P1CRobb7QZ9MBjMxJ8+jc4pzW1tQqHwYmFh
+        /OnTbLqDFDGYEZmfl1dZWSmRSLRabXt7e1dXl1arBbrX1NSQCWskMPF1F9bVrfzss9WrVkHdS4qL0QaC
+        igowdk+Ij2eUsqenx2AwSCSSstLSoqIiDt1BvjtIIoBTVaB7a2sr/lzC985E1n2IciUnJ6/49FNU97y8
+        PLzd8PCpU6fAVDUpMZHReIyBgQGHw2E2m5VKpVgsrqqqqigv59a9rq6Oz5MJY8pE1l374Yr9L7+G6h4b
+        G4s38mO322FkJiU5OWQvBwcHOzs7HQ6HrrVVo9Fguut0OvwDhO+Xiay78uVFdT+/4+QfF0DdOzs78UbX
+        qKqshJGZ1JSUkI0H9PT0iK4FIqHuIpEotJgmIVxMZN1b/v5e3c/vqPv5HaV3PLDnH+/ExsTgLUaSkJAA
+        A5GXL1/Gb/NjcHBQq9XCwYxcLq+rq4O66/V6/AOE75GJrHtnTgHQXfizO0Q/u0P2q8fth2OHKIaIIcDh
+        cKBx9+KRM1o+OJ1OQUUFHLuDkgQWiwXqLhaLSQd/HZnIuvvWUD/8FOou+tn0+p9Nr795esuf3nAcju2X
+        KfDWw8M11dXoMlNpSQnegoWBgQGZVAqnquXl5e3t7fBuQ0MD1N1gMIz4JOF7ZILrDozHdBffPL3h5mkN
+        N0+T3/Gg9qW/2Lbv6UxM6y2vAu1TkpPRZaaysjL8iTSsVitaeKO2thYE9SHtDgfUXSKRkG2s14uJr/vw
+        8LDuP58y6i65aZrUd90uu9F3yW+8vfmhubKn5uUuXHT+X++nfLb6xDffxsXGlpeX40+8Rl9fX6VAgMbd
+        FQqGLw2QaQx1J3WXrhdRobtvlfSrvXx0V9w4VXHD1MYbpjbdMKXphinKn05R3Hp37W+e0H7wSeeBY/3l
+        lVeQ7RpqtTonJwcuM126dIljt157ezvUXSaTMSYdEMaaaNF9eHi4I+kMqrvjcKwzMc34wceKOx7g0F3l
+        uyY3/8R3tfxksvonk7RTZprnL2x54x+Vf/u/S9t25Mcez87OrigvD2hwc3Mz1D2EPYGE0RNFul81Hund
+        nYlp4OduqcK2fY/6qef56K7+8STNjydpfddtrT/yXbof3WZ65qWOxUupLTs9ZYJBPfNktLu7G+quUChI
+        muT3T3Tp7osVJp2R3vkgHMyY12xC7w5Rrq7E1BB01//wVv0PbzX88FbjD281/tctpv+6xfH8K87FS6nN
+        vv8AV7quDoFaWlqg7iqVamhoCP3thLEm6nQfHh7ulylkfuPB2L3zWh8PMS/5GOpuWbLcuOC11gcfDVZ3
+        03/dYgSX/+emyffa571q/vBT5ZqNjSfjFQpFU1OThZSS/H6JRt2h8XCqihnvliqg7s6D363F9pdXuhJS
+        nFt3mecvNDzw26B0BxdopvN/pHXGw5qnX+j4ckdvVp5XKkdfgDBGRKnuwHg0MoMZ3/rkc0B3w4I/oz/H
+        cJcJeuJTurbsss17tW3WnKB09xnvv7Q/uk3749u0P55knr/Q/v5H1IFj/WWV+G8ihIPo1d03jk9MQwOR
+        cKXJd+tgDBy7X2HPO6DjKRN07z9i+90fQtBdc+1S/3iS+ieTdA/+1vLXdzq27u4bGQAlhExU6+7Lq/EZ
+        f1X3pukPeA1XqwYMGIxQ956sfPxjnHStWBda747p3uKfLbT4Z8nNP5msnf1o25vvtG/z2c+R+UPgINp1
+        9y0AHYqBcXfNU89Dk9Szfwd0ty75CP8MC1e6KPu8V9HBTPf+I22T7wWum2fNcbzxtm3eq+a5z4agu+qn
+        4PL9J1T+dIpm9u9Mb77jPBjTW05GPnwhuvsw/ftjuMzUtuRj8EPb6g1Ad+3sR/EPMOGVyE2T70XH7r2n
+        k33josVLYe8OI5K+/xsU5S4T9GXldW7ZZVv0tumxPwalu/Knvsl00w1TGv0LBdonn7eu3tiVmDpw7QuK
+        QIfofhXtS6/DVdWuxFTfqlBWPoy7ewJFTnriU9DIjHnSjAHJ1Y/0Z+ZC3XviU/BPjqS/rLLrwDHLon/q
+        H/xtULo33uB7c8WNU+U3Tm1+aG7bvz9uPxTjljIn8EQtRPerDFEuuKqqmna/W6oYolxQ986Dx/APILS/
+        twwNRFpmzoGugxEO1L1j8dIRn+RkQG90JaTa3v9I//hzQenuv65OSBrveED31r86E9PgtCSaIbp/h1uq
+        UE6/HyQRaJ98bohy6Z54Duhu/us7eGs/VyiqzT8Qh7pb5z6DjlgA9nmvAt3bZs3BbvHkCkVRCanWJR+1
+        3D4rKN1lN90u9V+Sm6Y1/fJx85pNVE5wM++JBNF9BF2JqTBnxrxkuWXJcphEgDcdHvZK5frJ96HLTI43
+        3qa77juMcstOGJlhbMCHKxRlXfJRsL07qju4Gm6eJrvzwda33nUmpUVbhIfojtO25GOYMwN79+afTO7J
+        GlGxozs+BVtV5RiowOG7/oe3ustCOXW188CxlttnYYMZ/Yt/hro7D8YY3vw/nrqDS+y7pus/+KQrpwD/
+        fRMUojvOEOVqmT2XniLmWLUBNLhCUfb3P8JyZlz7j+IPQoDDdz2P2SqGRyqnj90NC/7slioc23YD3fUv
+        vg7bu7LzLas3Nj/0GE/d62/2bQOQ/+px81dfew3hKYAcsRDdGegtr6Tr3vqgLxw5oDca/RFDqLt+8n18
+        DIa6d23Zid9j4QpFOVZtwCIzLbfPohJ8gSNf/PTNd4Du5mvBUxS3VNF+KKblqXl8dK//2XSR/1L/bXF3
+        xXeryxMMojszttUb6AnAroRU7dSZaEakfvJ9PLO7wGyVv+6uhBTN1FlYINK+agOa0dA8bRbQHc1jozNE
+        uToT03RvvctHd+HPfDvZVS8vak86gz9o/EN0Z2aIcjVP88VAOPLdTY89y9P1oHT3SOVt8xdiy0ym+a9h
+        sf++a19BjTdM5bmwOkS5qOx8wwefBNRd6C9YIv31ExNMeqI7K1RCKofupsf+GFTaFtTdNu9V/N41rlBU
+        +8r12KqqZuos17XRCwoYuAPdgw2wDFEuZ1Ka9q13uXUHl/z3C1wV1fgjxidEdy7QyAyqe+uUmcHm6AbU
+        vTcrr3XKTCyJoGPrbrb/VK1P+FKUm26Yon3yefweb7wGk+Wrr+W/epxD99qf31n78zubXl7UJ2vEPz/e
+        ILpz0Vdeyag7GMwYHnjE8d6yvqw8NiNROj9bx6b7oN5omb8QSxFrm79wQM+6DgpWfIHu1tUb8dvB011R
+        pfvPJxy61/zCd+nXfjkY5DdJREF0D4BxwZ/ZdEcDkY433nbtPzrILqjjjbfpul+hqM4tu7CMSP0Dv+0d
+        GeOnAwZaQPfu7LCtkg5RLtvhONmvnmDTveYXdwrv+aUzd7zG6YnuAaASUvnoDpMIzLPmdK1Y56GtJdEH
+        M31Zecb7H8ESgJ1bd/H5rmh78x2oe7AD94B0V1Sp/MWTGXWv9l+qv783Hrt5ontgtLN9+7J56g4TgM2T
+        ZrT/5R+9p5NB1gCq+6DeaH1hIZbvbpm/kOPLAQWMZIDupjeZk3mCxWsw2Q/Hav72rviuhzgGM1D3ql/c
+        VTfjYWduIf6gyIboHpj2bbtR3bFlJjbd0d1M1rnPmP07WfU/vNU4+V7D5PvQ7R2G+x8JOHpBASMZoDvl
+        z1UODX985oz+g0/4TFXpulfd4rta142n0TzRPTADeiOqO4jJeKXyXv/ODIu/n+bWnWPzXucWXqMXFN0T
+        z0HdQxjJUDn5bWs2KZ9+gSPurv77YtvhuPakM1B365G4ht88Sde98pa7JH94sVc+PoI2RHdegKwVoHvX
+        AYbc977M3I7FS82z5gSlO5/sA4y+8kqYIsZ/JNNTUWXd/rXmpb9wrKo23DVb9x9fuhj4LzREuervfgjo
+        rv1wBfiJacdeuu6Vt9xVO+PhjvEwsCG686Jjq288A3R3bt2F30YYkMi7VqwzT5rBR/fWH91meWEh/6VZ
+        ECmCunOPZLwGY/uhGN1b/+LOmZE//Ljp8y/oeTLgqB+gO7rM1CtrbHx5EaZ75S13CW6527Bz34hHRB5E
+        d170lVdC3dvmL8RvM9GfmetcvDSg7mCq6nh/GZ95ak9WPpoAzDiS8WfIpLa+9Dp3RqTq6RfsLGc6+Oqo
+        7dgLx+7Klxfht4eHLUeO1814GNNdcOvdLUs/w5tGEkR3vgSr+5Uuyvq7P/DUXfvj23RTZnJHIa9QlHb2
+        o1D3NtpIxi1VtP3746bp93Pku+veetdxOJZ7I193RRU6VXXROn6Ax2BSvPJXTPeKW+8WP/NSxE5eie58
+        Mc1/DQYi8Xs0rnRRNuA6b91B3L11ysxulgF9+7bd6PYOmAYMNmHpX3ydYzeT7q1/ORN57V0aolzoMhNj
+        145iOXK8dsbDqO6RbDzRnS/W9z/iqfug3sBWRcwy95mOxUs5dAeX8bE/9o9McvRI5djW7CHKNUS5HNt2
+        t8yey7Z5T/XQY+2HYvhYDlH/bTEaiKSP6el4DKaGP7yI6l5x6931EWk80Z0vHVt389F9QCJv889Toe6w
+        rBKsRDCoN9rfeJtDd5AiZnv/IzC2uUJR+sefw3YzmZcsh/nudN3b/v0xWgOQJ/bDsWjcXf33xXgLdgw7
+        96G6l0ek8UR3vvDR3SuRt02+Fw1EOhcvbfdny4AL3ePnLhNYXljIoTvM/rW+/xHPwhvK6ffbt+/hHpqz
+        0SdTYMtMniD38lGC6up7fwV19xv/p4gynujOF1dCKrfu7jIBVkWse/8RX34L0rvT92X3ZeUZ7n+ETXf+
+        ZZVaZs/tOBjcuAXFP2R/HNW9bcdevBEP3EaT+JmXoO5lt91T/2wEGU9050tPVh6H7vQqYqBinqdMgI7d
+        8Y9dozs+RXct2T1Y3VtmzwVlz0aD9m/voquqsl8/EfL/nEHKJXv1Tah7RBlPdOcLx2AGuA51b0Mq5nWt
+        WAd1t9My3VGuUJRz6y6ww4On7voX/xyW7F/74VgsiWD0pTial34GdS+77R7VspV4i+sB0Z0vbLq7DhzF
+        qoihR5FZZvrSCoDu3ZzFOQC+smTzF/LRvX3bbvzDIdEvU2A5M7r/fIo3ConmpZ9B3Utvu0ezfgve4nuH
+        6M4XGIjUP/Bb+EPHe8vQjEj7vFfRImGDegMaiPQihSMZARVs+Pfu3AUI+DBEuSR3zkZ1b/zvBSEPY+io
+        lq2Eupfedo815Sze4vuF6M4XuMwEV1Ud7/tc56gi1r3/CNTdHKg6ZOe1kQx/3UFlP/xBwaB8ej6aEdlw
+        1+w+lrSCkAHGA90F9/2657rmThLd+dL64KNQd1/BI18hsauBc7YqYu1/+QfUnWMk018mMDzwSMiRGeOb
+        /xdaf6z/4BMsAZjPolIIqJatBLqX3naP8Nn/uY7TVqI7X2DOTPvK9abH/ohWEetj2ZyBrqoyZoD5NmW/
+        sJAj7g51b33wUTbdwVkGwRrvTErDEoA7xrKkDDS+ZNIM9fUbxBPdeYFmRPKsItafmQt1d7zxNnYXbMrm
+        XlWFupvmvwbeAU0Rw+LuQRnfU1GF5btbvvoabxRugPElk2aUTJrRnncRv/29QHTnhSshla676bFnORIY
+        O8BIxq9778isr574FLB/D9O9dcpMcGQNVlYJ/S3t23Yz6t54w1QNP+O9BiM4RRnqrv/PJ3ijsUG5bCXQ
+        vXzmb67LkIbozgt0ewfQ3bronxyuD+oNaM4M/LlXIrfNe5WeIqabcl/n1l2DeiM97o7lioFEX7B/j55E
+        0PZvhtqoKEOUS/X0C1jBa7xRuHEbTV2C6i5BdXteYcXM35RMmlF8nYY0RHdemOa/hlUR43DdF2ZZvBTq
+        TvmLQl7pojoWL2VMAHa8d3Vvh3XRP7HBTMdW1uC6bZWvaCs9RczCWWVJ99a76G4m5dPz+Xwh8IESVFOC
+        asPOfYad+2Svvil99c26OU+jcXc4dge6F0+a8f1HaYjuvKAX3midMpM6wBxsGZDI0YzIQb2xe/9Rkz9z
+        BtPd8sJ3xTb6yyqxsbsp0D6S7uz85mmz6BmRnSw5BeY1m9DNe8qnXwjN9V5ZozO30Lhzn3rpCrjDA0sA
+        RpMIUN0r7vtNw8L/bd31jTXlnNsYXAra6CG6B8YjldN1B1NVx3vL6N28/flXoO6WmXMs/pIb2PYO89xn
+        0XSxKxRleOC3qO7aqQG+QABuqUL75POY7k3TfUepYS2diWnY5j3+rrsqqq1H4rQfrmh6eRHj1mwO3euf
+        /ZNq2Urdrm+6BNXXZbyOQnQPTOfBY2y6t/7otra5IyasICDDUYmgbdYcegGCjpXrschMwKMtIUOUCxiP
+        5rurn5qH2txTUYXuVQ3oendFle1wXOuHn8p/v4C7zgxdd9mrb2rXbbalnKUEEVc3mOgemLY33+HQvdXf
+        VV/dh9FFYfnuqO6myfcyFnfvLxNggUgX7f9DQMxLPsZ2M+n/91/gVr9MobjjAag7o+v9MkVH0hndfz5p
+        /O8FQZVVqrzlLsUrf21d96U9+WzkV5shugcG1ojUPfio8fE/0nXX/eg2kEHQ+Zkv/5FRd2rLTsYz93zD
+        mJH57vb3+Z5Jj9G25GNs8x7YuQfOqwGuNz911XXf0QY5+Zavvm750xuSu3xpM/yriMn+sED94QrLkeOu
+        yOu/uSG6B8Bf6+Kq7qCgUn9ZJbqqCnNmbP4qkHTdnYuXMi6pAhzvLUOXmUyP/RFvEQxt//4Y25qNnc1k
+        XrPJ8MEnjQ8/Ti+rxKG76O5fNv/9PdOOva4IGH+PBqJ7AKy+o1Wv6o6O0bGcGcaiefbnX6GXAkbpy8pD
+        l5mCPRGEkWvGMxfeoJdVYtNd8fsFhrVftCedCXYLXyRDdOfCNxLwn2ba/JPJVtoYA8uIRHW3zpzDLTpI
+        mAGnEMM6MxxfAvzxGozND80NTffm/3nD/NXe7ooq+uB+YkB058Jf3P3q6R2MZ2mAAu2Y7tRmhvkoBjhd
+        Hl1VZcu94Ylbqug4GKN56nnGOjNsukvvnK1961374dgxyoWMNIjuXBh8R3f4dAdJWihXKMq26G3G3t1J
+        S3yn0/7eMjSJIGTX3VKFdfVGUGqGXmeGUXdwQryDvWLeBIbozsqA3ghP3sOi4P1llbopMznG7oxBGEjX
+        ll1oEgE9DB8Qt1RhW7VBPft39CQCRt0VdzzgK5d3KBoVRyG6s2Jeshzobl0yYtQOzoKkR2ZQ3Xv8JTcY
+        6YlPQXNmgnLdI5XbV23QzP4dY0YkXXftS6/btu/piY6BCh+I7swMGIzg1OyW22fBUbtHKmeLu7fNmoNN
+        VfEn+vFK5MbJ90LdO7dw1c6G9GTlWd//yJ/szry9A9Vd/dTzltUbXeGoUDDxILozY16yHOgON/x3Hjim
+        mTqLY1XVMvcZNBBJj8wA12GKWPt7y7AGGD1Zebb3P9JMncW9ea/xhqmqafebl3zclZg6EFL9sOiB6M4A
+        6Nqbbpiimf27Icp1haLMf/XlETAmEegn3wcCiF6JHNW9c+SE1Zdf4P8GALrbafubIL1Zefb3P9JOnRlw
+        r2rrk885tu2mZ4MR2CC6M6B/8fWrR5Zm5fdk5bfcfrV/hVuzUd3RxEY0icA8aQb8ua/Wu7/vB7qb5z6D
+        LSddoShgOX17B677lPuUb75jjTk5UUPjYwrRHac7O7/xhqlNN/j6TvuqDeip2ab5r7kSUrR+I4Hu2EQT
+        SxHrz8xFXQe6WxDXr1BUT3yK7Y23ufeq+rZmz31G+e5/lAnJSqVSpVJZrVb09xJ4QnQfwRDlavbHsJtu
+        mNI8bRYMRKr9lXh9hacf/C0czHSsXI9/fngYHFADdAcBeOfipTAB2Dj53kG9EVqO7VWl626a/1rXgWMD
+        emNvb29jY2NTUxPQ3WSaOAv73ydE9xFYV29U+KMcYDADdLev2nCFonypi48/B8fubHmLaL5726QZPvuR
+        fPfOz9Y5/JXduY8zsCz6pyshBR3wuN1uovvoIbp/hys7X3GjL5wHddc98RyYCIIDBeBU1cy5rY4xARjb
+        zcSou3XRP7vjR1iOgure3NyM3ybwgOh+Fa/B2DT9fqi7atosWIERuA6nqsZAeYvo5j0+utveeJvDcgjR
+        ffQQ3a/S8tQ8+Y23A93NSz6GcY8rlEv3hM91oLvh8QCu92fmWv0HMwXUvem5/7EdPc79NBSi++ghuvuw
+        rN4ku/F2+Y23K6ff34vUdRnyuw4jM5a/vsNm55UuyrX/KJ9Tsy1zn2lZv7mqoKCysrKqstJo5LswhOk+
+        MDCAtyAEgug+3JmYBrKp5Dfejq69DxiMftevBiLp+e6AQb3R+dl6sFzKuJsJ6K675a6Wd5aABanBwcFW
+        rRboXl1d3dTU5PF48OfSwHTv7+/HWxACEe26g23LQHf79j3w526pAg1Edvq37WF4pXKsvjuj7roFr9Vu
+        3VFSXNzQ0IB+3Ol01tXWVldX19TUiITCzs5O9C4dlUpFdB8lUa37EOVS/vIx6U0+1+G+fXAqLzjDEaSI
+        oQf2AvrLKi3zF3JkRIJV1a4V6wb1htbW1uLLl+m6+3LOPB6ZTFZTU1NbW1tXV6dWq4eGhrA2EL1eT3Qf
+        JdGru29F6akXpDdNk97k278M56bW1RthILLl9llYRkp/eSWWREDX3f78K+AcMgCH7gC9Xg90FwqFMpms
+        u7sbb+GH6D56old3wwefSHyuT1Pc8YDbv+nBazBqnnoext1bn3wOzUtxJaSiy0x03Y2T7+1gKjoQUHff
+        /KGzs76+XigUikSi+vr6NqZVJKL76IlS3dvWbGq42beTTXrTNDA9dWXno3F385LlwPUrlKvz4LHWBx9l
+        y4gECcA98SlsO5j46A4GNo2NjUB3sVisUqkwoYnuoycadXcmpYG9yZKbplm3fz1EuWAgEugOFpgGDMb2
+        bbthJQK67rop9zneWxZwmylP3QFGoxHo3tDQIJfL29vb4S2i++iJOt2dSWfEN08HuuveerdfplD+8jEY
+        iFROv787O98tVcDtHWhGJNRd/sAjfNZBAVKplL/uvolyV5dUKm1oaJBIJFKpVKvVgvkr0X30RJfu/TKF
+        5M7ZQHfV0y+Y12wCU1Wgu/qpefbte3Qvvo6liKG6177wSsGW7enp6Qa9Hn86C/X19UHp7ptGDw2p1Wqg
+        u0wma2pq6u7udjgcRPdREkW698kUvmKIN0+HvTsYu0Pd0bE7prv8zgftew9eoajKyspz586lp6cXFPA9
+        VzoE3QFWqxXoLpfLFQpFS0sL0X2URIvufTJFg7/wJ4fucOyO6i585Km8VWuzs7LAcxwOB9D9/PnzFosF
+        /zVMCAQCoLtSqcTvBaKnp6exsRHoTlZVR09U6O53/SGRvzQcT91V02bVvvTns98eSE5OTklOlsu/m4/m
+        5eUB3Qv5dfBFRUVAd51Oh9/jARjYEN3DwsTXfYhyiX2u38FT9+bZcx3b9rgd7WfS0pISE4Huvb298IF6
+        vR7onpGRYTAYRvwyGt3d3aPR3ev1mkwm0ruHiwmu+xDlUvzeV5+fj+7NDz3Wde1UI6lUmpiQAHSvKC9H
+        nzkwMJCVlQV0z83N5c5MdDgcUHc0qhiQoaEhq9WqUCjg2J3oPnomsu7A9bqf+yo4c+uufen13vLvSm15
+        vd601FSou1arHfHc4eGmpiag+4ULF9BxDh2tVgt17+rqwm+z4HQ6ZTIZFpkhgcjRM2F1H6Jccr/r3Lpr
+        XvoLvaacRqNJiI8Hup87exa7Czr47OxsoHtmZiZHXYB6kQjqPjg4iN+m0d3dLZfLwTIT0N1isZC4e7iY
+        mLp7DCbZH3xnaHHobvjgE7b6oOfT06Hu9fX1+G0/arUa6p6fn+9yMVd9KS0pAbqXjxwR0enr61OpVDCJ
+        oKGhobm5uaenBzbAdOeTIk/AmIC698oahff8suYXvhOFGHXXf/CJl724nEQiiT99GuqOTlIxiouLge5Z
+        WVllZWX0QbxvnnrpEtBdLBZjdyEej0er1YKMSKC7VCJxOBxYM0x37C6BDxNNd+g6o+7N737o5Tx6xev1
+        piQnQ92LLl3CWyD09fXl5uYC3bOzs+n9t8FggLqr1WrsLtjWZDKZYL470F2v13u9Xrwp0T0cTCjde+WN
+        wnserr52Rhyqe96zL8Zs3hpwANDQ0HD61Cmoe8CNpO3t7VD3nJwcqVSK3pVIJFB3+vjeYrHA3UxAd5VS
+        yZbsTnQPCxNH9155Y92Mh6t/cReme86zC459ufnA/v0HDhzAPzMSr9ebnJQEdc/IyMBbMGE0GqHuubm5
+        qPHFxcVQd3QU3tHRIRQK4V7VmpoaSUNDwM17RPfRM0F0tyefrZ3xcNUtd6G6X5z/6pFNX3zzzTfffvvt
+        gf37Y2Ku1o1ho6Ki4tTJk1B3rUaDt2BBoVBA3fPy8mQymW/HhtN58eJFoHtZWRloCbIdKyoqBBUVQPe6
+        ujp6x88Iqrued4IaAWUi6G5PPgvOKYe6N728yCWoPnPmzL69e6Hu58+fxz+J4HQ6T544AXXP4GxMRyKR
+        QN3z8/PlcrlKpYK6i8Vit9utVCrLSkvLysqg7kajkU90EoDqTormhca419189Ljglruh7oqX/wqPcg5K
+        97y8PFR3De+uHSKRSKDuBQUFFwsLoe61tbUlxcUlJSVQdyW/YhsoRPfRM751b1n6WcWtdwPdRXOews4s
+        56+7Xq8/cfw41D09PR1vwQ+RSMSoO1hmArpLpVKK374QDFR3s9mM3ybwYLzqPki5Gt9+v+LWuytuvVs4
+        52l7MsPaJ0/dvV5vamoqqnsIXTtgYGCgpKSETffq6mqew3RGtFot1L2jowO/TeDBuNR9kHLVP/un8lvv
+        rr73V4ad+/Db1+Cpe319fVxcHNQdprYHS0dHR01NDVvvXldXx3+YzgiaIkZ0D43xp3uPvLH2kf8uu+0e
+        /c59g5wHthQWFgbUvbu7Oy42FtU9hA64o6OjqqoKnarSdS8pLhYKhWg4MlhQ3QNGLQmMjDPduwTVgvt+
+        rVq20m0MPFerrqpCdWcMROZkZ6O6X758GW/BicFgKC0tRePuHLqDsbtGowmhm8dO7+jr68NbEHgwnnS3
+        ppxrWPi/XSPnoxxoNBpU9wMHDnSPTOTS6XSxMTGo7jx7376+PplMlpOTA3Nm2HQXCARwryqMzFRVVdlt
+        NvyhnBDdw8K40V289ouUJR+63W78BjsejwfTXdnUBO+C9BhU9wb2LC5Ab29vS0tLUVER3M1E1/3SpUuo
+        7mC7U1dnZ4NYjAYiBRUVcrncxTtE43Q6Ud3p6WgEPowP3dPT079ctaq1tRW/EYjEhARU97y8PHhLJBTG
+        HDsGdU9LS2NMzBoeHjaZTGKxOCc7+8yZM2fPnoVbs1HdL1++DHLQa2pqUN3RcYvVaq2tqUGXmaoqKxUK
+        BVvyMIrD4UB1x28T+DEOdE8/d279unVJSUn4DR6Ulpaiuh86eBDkYHV3dx87ehTVHVuW7+np8S2ClpWB
+        vaqpqalpqal03XNzc32d9DVfOzo60MGMQsGQT2+z2YRCIdQd5MzIZbL29naO8r8GgwHq3tLSgt8m8CPS
+        dT939uy6tWu3btkS1DAG4nA4MN3r6uqGh4czMzNR3XNzfQegAqvq6urQ7R2MumdlZopEInrhDSwQyRE/
+        sdtsIpEI6g4yIsX19TqdjnGPn06ng7oHzNMksBHRuudkZ6/9/PN1a9c2NTbi93hz4sQJVPe4uDiVUnnk
+        yBFU9+rq6qKiIjSJgFH33JwcYV0d24pmR0cHOlWlp7/TcdjtjY2NWL472N5hMBjQxVd0a3ZbW9uIpxB4
+        E7m6i0Siz9esWfv554kJCfi9YBCLxajuhw4dOnL4MKY7Gnen617gT/li7HRRqqurUd3NvKXs6+vTarVo
+        wWu4V1WhUJhMJpfLheoeVEUDAkqE6q5QKNasXv35mjWbv/wytGEMxOPxhKZ7WWmpVqvl2LyH0tHRgQYi
+        i4qKQgiud3V1aTQaiUSCbs2mF94ILeWGEKG6m83mLzZtArrXi0T47eDJycnhqXtSUpJAIAhhcIytqjJu
+        1eMPRVFtbW1NTU2MupOge8hEnO79/f3f7Nu3etWqNatXxxxjOACMJx6PR6PRFBYWHjlyJGDvnpqaWlNT
+        E0L6AMDlcmHLTGGpijE0NGQ0Gum64+0IvIk43bMyM1etXAl0p9czCojdbheJRGlpaV/v2bN3715smQnT
+        PTk5uV4kGn26VUNDA30302jo7+83GAyMg5kQKu8RIJGlu0ajWfnZZ0D3Y8F07c3NzUVFRUePHt21c+fu
+        Xbv27NnDR/dz586xLS3xp6+vD0siGE3X3tHR0dLSgo7dTSZTU1MT1J2EZUZDBOne39+/bds2qHvArt23
+        71MiOXv27PZt277avn3HV1/t3LkzKN1jjh1LT08fpfFisRjVvQnJU+DP0NCQzWaTyWRoZMZoNHq9Xrfb
+        jfbuJCwzGiJI98KCgs9WrAC6Hz16FL99DavVWlBQEHPs2JbNm7du2bJt61ZG3Q8eOHDmzJnqqiqTycQ9
+        Vc3JycF/B2/6+vrQnJmLFy8Gm80CaiqJRCI07o6Wmulob0d1J/PU0RApujudzk8//RTqjlUBcLvdYrE4
+        4/z5r7Zv/2LTpi+/+GLzl1/SdT965EjG+fMikchut8PPNjY2or17fHw8faoKKwUEi1gsRnUPanmfoiiV
+        UomuqgqFQp1Oh33b6PV6VHf0FiFYIkX3CxkZUPft27aBH1oslkqBIC42dv26dRvWr9+4YcOmjRsx3Q8e
+        OJCTnS1j2QDqcrnQyMzp06c9Hg99VTUuLo7PIihGe3s7mhFZWFjIs2u32WwNYjGaM1NbW9va2sq4WRud
+        qoaQJEdAiQjd+/v7161dC3UH2Sk7d+wAq6rr1q7FdD929GhhQYFKpQq4AoVmRMbExMCBb3FxMT3uXlFR
+        gX+eE7RGZHZ2dsBSR4ODg20mU21tLZoRWV1drdVqGUUHmWqo7rYgs+QJGBGhe11t7aeffIIOZkAgEtX9
+        xPHjxUEegIHtZsJGAiUlJfRlpszMTJ4z16amJjQBuKCggKNrd7vdutbWiooKrM6MWq1mEx1gNptR3TlK
+        6hH4EBG6H4+Lo+v+xRdfxMfHVwoEoX2Dm4xGNDJz6eJFvIW/GjU9iSA7K8vpdOJNR9LX14fWd8/KymLr
+        2js7OxsbG+m7mVpaWrhFB7S0tKC6c2QIE/gQEbpv/vJLVPdTp06xZR3yxOPxxMbEQN2Tk5PxFtcoKy2l
+        58ykpKSg+57olJeXo9s78vPz6V272Wz2JVqO3KsqEAj0ej3PdJqhoSF0mSlgZJYQkIjQ/ePly1Hd4VQ1
+        ZPLz82Hc/cjhw9z9aFlZGWOK2KWLFxkHNuhRZEB3dHtRf3+/UqksKiqiF94INknB6XSiutMrvhOCJRJ1
+        X7Vy5Wh6d7VajS4z8bGkrKyMrntiQsLZM2ew8nQDAwOZmZmo7nnXTiMDldrplQgaGxs59nlwYDQaUd0D
+        zssJAYlQ3bNCrW1EUdT+b7+FujcybZ9jpKWlJSkxkTHfvaK8HKYBw1Ozoe5isVihUBQUFGCVCC5fvqzR
+        aEaTUIBmRJLMsLAQobpv2rgRb8SPlJQUmETA85hfSE9PT1ZmJl33lOTk9PT05uZmnU7HtjUbzZmprKwc
+        fWZLf38/miI2+gcSIkX33bt20SMzIqEQbxcIgUAAkwji4+O5h+xsNDU2pqakMG7eo2/NxnSXSqUBozo8
+        sVqtqO4kBBkWIkL3jPPn6bp/++23eDtO7HY7zJk5sH8/n2oWbHi93qrKSv66FxUVNTc304Mzo0GlUqG6
+        kxBkWIgI3X0JMzTd16xeLeK9lcntdh85fBjqHsJ2JDpajSag7r6tT4HOiQ8Br9eLbt4LeBQ9gScRofvw
+        8PChQ4fouu/csYNnOKLo0iWYEcn/PwkjRoNBWFeXcf48n949NzeX/5k2/LHb7ajuoQV2CHQiRfe6ujq6
+        7p+vWcMnO7e5uRkmAOddqxgTLAa9vqKiAj2KjI/ucDATlu8TiFKphLqTxdQwEim6Dw8Pf/3113Td137+
+        Odu51QC3273366+B7idPnAh2eqrX6crKyuLj4xnj7my6Z2Vl0aeqly9fNplMox/B9/f3Y7uZ8BaEUIkg
+        3TUaDaPu69au5UibSUxIAPnu+/btQ9PcOfDlAKtUJSUlp06epOfMoLpfyMioqanBdJdIJAMDAwaDobCw
+        kB6IvHTpkkwmG00gBZSkhLqPZs5NwIgg3X217C5cYNR965Yt9Ap1w8PDtbW1cHtHC0uSFsTj8SiVyry8
+        PPr2DlT39HPnBAKBRqPp9Re/rq+vR3XHUs18GfmVlYwFr8vLyxUKhdlsDlZ9uVyOllXCbxNGQWTp3t/f
+        v33bNrru69et27p1q3Wk8TarFe5mqmDfnOHxeJqamnJzctg278XFxsbHx5eXl6tbWrD67jabDR3MZJw/
+        z1hlqa+vT6FQFBYW0uu7w5yZBrFYrVabTKauri6O+Xd3dzdaRWw0yRQEOpGlO0gk3LRxI133DevXb9+2
+        Dc2yiomJAbqfO8twDhkoNJeVmcm2NfvEiROFhYVyuZyt8IbX672QkYHqHnBp02azSaXSoqIiuu7YQZOC
+        ioqGhgaFQqHT6UwmU2dnZ3d3t8fj0el0qO6MOWqEkIk43YeHh4VCIaPuGzds+Gr79oaGBrCPG2zei4uN
+        RTtLiqJEIlF8fDxjJYLY2Ni8vDypVMpnP79IKESnqgEPO0BxOp0ajUYoFJaWlLDpjm3eQ7dmA93ZcugJ
+        IROJugPVGHUHm/cKCgrAXtU9u3eD/WwURQnr6k6ePMlYeCM9Pb22piZg34xis9nQyExBkOk3KG63u6uz
+        U9faqlarpRJJZWUlT93DlY9AgESo7mgFYLrucGv2xcLC2tra43Fx9MIbZ9LSqvxVN/Dn8iMnJwfqnh6O
+        6ksYlB+j0QiqJkkkEkx3mUxGwu1hJ3J190VFRCJu3bHCG+DoPDW/fXEcSCQSNO7OM74ZAh6Px2KxyGQy
+        eu8e1HcRgScRrfvw8HCrVrtl82Zu3XP8VQA87OGOoHA6negy0+gLPtJxu91ms1kikcDBjEgolEqlqO5h
+        /z4hjAPdwe7mQwcPcuh+6ODBMM7qsrOyoO5Fly7ht0eB2+1uM5nq6+uxo8gcDsfQ0JBarYa6k22pY8Q4
+        0B1QfPkym+5gMJOenj7KMQyo5QtXVc+wn8UXFN3d3eqWluqqKjQyIxQKDQYDfGGPx4MOZnqCXJki8GTc
+        6A52PBw5fJhN9x1fffXNvn0CgQD/GG+cTieaRDDKGkbd3d0qlUogEGCVCFQqFb3gmdVqhbrL5XLsLiFc
+        jCfdAdXV1Tt37GDUHURmYo4dU4RkTOaFC1B3qUSC3+YHKORbVlaGLTPJZDKOSgRoZIZt2Yswesaf7mAQ
+        nHnhApvuIBAZGxMTVMKJWCyGKWKFhYX4bU4GBgaMRqNEIrl48SKWRFBTU2OxWLgLy/T19cHIzFjMjAmQ
+        cak7oKurKysri013sMx0PC5OLBYHHNM7OzpgilhKcjLPIXt7e7tSqSwtLaWniFVWVur1ep5lCPR6PdSd
+        z3IvIWTGse4AiqIuXbq0b+9eRt3Ronkc4Y6MjAyoO8eQAx7WjlURg7rX1NTodDqelkOEQiE8RpgsLY0p
+        4153gNvtFtbVBTys5vTp0wKBAOtB6+vrYQIwSMhB8Xq9JpNJLpeXFBcz7mYqLSlRKBTc/0k4cDqdMImA
+        /1GshNCYILpDjEZjfl4em+4wIzLRv37U3d3d0dEB890vFxWBhzidTmVTU1VVFZYRCXUvLy9vamqyWCyj
+        37vU3NwMdK8nXfvYM9F0B3g8HoVCkZmZyaY7zHc/feoU1L22trYgP59x8156erqgoiLshRo9Hg9MESNZ
+        A98DE1N3iMfjaWxs5D6biW3zXm5OTr1IxP/g7BCwWCwwiYB07d8DE1x3FK1WK6ioYDybiU336qoqlVI5
+        dili9SIR0D28XxoENqJIdwhY7ywpKUlJTubQHatEUFhQUCkQNDY2ms3msBx/R1EUSBGjz48JY0Q06o7i
+        9Xr1en19fX1eXh5bBWD6VBVEZoovX66trVWpVEajsaOjI9j4o1qtBrozdu3vvPPOM888M2/evGXLlh08
+        ePD111/3er1ms3n27Nl4UwJvol13jJ6eHqP/dPaLhYUZGRncutPj7qDwBogqavyYzebOzs4uWhmwwcHB
+        2tpakBGJ3QI4HI7ly5fv27evq6vr1KlTP/jBD8Ri8dGjR3/wA/InCx3ybxcAu93eqtXK5XJBRUVJSUlA
+        3dkqEYAUsZqaGlAHT9nUBBKAOcrIbNu2LSUlBVTxnjdv3ooVKz744IMFCxbg7Qi8IboHzcDAgMPhABkE
+        SqWytra2srLy8uXLfHSnn7yHPx1h8+bNCQkJw8PDcXFxe/funTNnzvLly5cuXYq3I/CG6B5m+vv7nX7s
+        drtGo9H6aW1tbfDvtpbCGtYymUKh4E4d27JlC9A9NjZ2//791dXVGo3mww8/xNsReEN0j1zKysqkUilI
+        c6isrAQ/vHDhAt6OwBuiOyGKILoTogiiOyGKILoTogiiOyGKILoTogiiOyGKILoTogiiOyGKILoToogJ
+        ofulVc7p97FfC92sFTdYGM0DtbEuvH2g69PL+EOCYjRvG2WMZ90D/Jlp10uxAXaDhuWBIeh+7XIdZT1P
+        k4GwvG2UMT51D00pjr93GB8Y2qO+u1YFrmAW2q9gfNsoYxzqHmyvBi+2v3d4HxiaiyMuTuPD+7ZRxnjT
+        fTQyMf69I+qB8GIbzY/m4YxvG2WML91b3S/R/or8L4a/d9gfODojv7sY55dj8LZRxrjSnfN7nGWed7mH
+        4+8d9gey695DP/Ym2N8ebHsfgd42yhhPug8dXUj/M/P9Q2pjXbRmYX/g1Z/TH8iouw9ER+yijWfG5G2j
+        jPGku/dT2l/af7GYFJiwP9BHcLoHIfGYvG2UMY50Zxu5Mg5z+RD2B/oJUne29jTdx+Zto4wJoDvbsDUg
+        YX+gHxZ9x0z30b1tlDGOdGf9Ng/5Tx72B/pg0ZdVd7YJKG3sPiZvG2WMJ91Zzbh6ca7OMBL2BwavO5vE
+        DO3H4m2jjHGlO0ccI8S/etgfGJzurPNU5l86Bm8bZYwv3Tn8wC9GveiE/YG8dWcdizM1vkr43zbKGGe6
+        c3z7M158BrVhfiCL7kFctFE7SpjfNsoYf7oH+yfnE6oL5wNHqTun64Bwvm2UMS519xFg3oZfgfu5cD0w
+        dN2D8TJcbxtljFvd/QTVz/H5k4fhgaHoHuL8MgxvG2WMb92vwrer4919juaBoejOawzDymjeNsqYELpf
+        hUecLjirQnpgaLozLKMGS0hvG2VMJN39BLAt+GFDsA9kaY9EBtm9HK3xrL/92kV72yhjwunugyOkHdoX
+        ejAPZBFuZCCc9YHhGGGzPpzhbaOMCak7Vw8a6voL7wfy0p21WZiM5P22UcZE1Z01ahHy35vvA1k8xptx
+        LJGOfkjD/22jjPGku/fTIIaefP7eYX+gD966c4w6GIc0Y/K2Ucb40t3/N+PT+bHG5kYMFcL+QB9B6B7M
+        Y8fobaOMcag7vJjDaqzDVt810pWwP9BHULrT3wFetJfBW9Ia+AnybaOM8ax78Bc2SAj7A30EqTtbe/pH
+        xuRto4xo0p3Wt4X9gT5Y9GXVnWPOOjJMPiZvG2VEj+4M87ywP9BH8LpzjUCQEcuYvG2UER26s3RsYX+g
+        j1B05zW5HJO3jTLGk+5cvSDrxR2LCPsDQ9WdPSiJyDoGbxtljC/dvyNQVxf0d3fYHhii7qwf9F20IEzY
+        3jbKGK+6EwghQHQnRBFEd0IUQXQnRBFEd0IUQXQnRBFEd0IUQXQnRBFEd0IUQXQnRBFEd0IUQXQnRBFE
+        d0IUQXQnRBFEd0IUQXQnRBFEd0IUQXQnRBH/D6ZKtOz87ZypAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="pbEngineLogo.Location" type="System.Drawing.Point, System.Drawing">
+    <value>851, 592</value>
+  </data>
+  <data name="pbEngineLogo.Size" type="System.Drawing.Size, System.Drawing">
+    <value>43, 37</value>
+  </data>
+  <data name="pbEngineLogo.SizeMode" type="Wisej.Web.PictureBoxSizeMode, Wisej.Framework">
+    <value>Zoom</value>
+  </data>
+  <data name="&gt;&gt;pbEngineLogo.Name" xml:space="preserve">
+    <value>pbEngineLogo</value>
+  </data>
+  <data name="&gt;&gt;pbEngineLogo.Type" xml:space="preserve">
+    <value>Wisej.Web.PictureBox, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;pbEngineLogo.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;pbEngineLogo.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>7, 18</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>898, 635</value>
+  </data>
+  <data name="$this.IconSource" xml:space="preserve">
+    <value>icon-print</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="&gt;&gt;dgvcReportName.Name" xml:space="preserve">
+    <value>dgvcReportName</value>
+  </data>
+  <data name="&gt;&gt;dgvcReportName.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvcReportDescription.Name" xml:space="preserve">
+    <value>dgvcReportDescription</value>
+  </data>
+  <data name="&gt;&gt;dgvcReportDescription.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvcReportFileName.Name" xml:space="preserve">
+    <value>dgvcReportFileName</value>
+  </data>
+  <data name="&gt;&gt;dgvcReportFileName.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvcNomeCampo.Name" xml:space="preserve">
+    <value>dgvcNomeCampo</value>
+  </data>
+  <data name="&gt;&gt;dgvcNomeCampo.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvcValoreCampo.Name" xml:space="preserve">
+    <value>dgvcValoreCampo</value>
+  </data>
+  <data name="&gt;&gt;dgvcValoreCampo.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvcQueryColumn.Name" xml:space="preserve">
+    <value>dgvcQueryColumn</value>
+  </data>
+  <data name="&gt;&gt;dgvcQueryColumn.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewButtonColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_position.Name" xml:space="preserve">
+    <value>dgvc_SelectedSortColumns_position</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_position.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_name.Name" xml:space="preserve">
+    <value>dgvc_SelectedSortColumns_name</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_name.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_friendlyname.Name" xml:space="preserve">
+    <value>dgvc_SelectedSortColumns_friendlyname</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_friendlyname.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewTextBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_ascdesc.Name" xml:space="preserve">
+    <value>dgvc_SelectedSortColumns_ascdesc</value>
+  </data>
+  <data name="&gt;&gt;dgvc_SelectedSortColumns_ascdesc.Type" xml:space="preserve">
+    <value>Wisej.Web.DataGridViewComboBoxColumn, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bFirst.Name" xml:space="preserve">
+    <value>bFirst</value>
+  </data>
+  <data name="&gt;&gt;bFirst.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bPrev.Name" xml:space="preserve">
+    <value>bPrev</value>
+  </data>
+  <data name="&gt;&gt;bPrev.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;RecordLabel.Name" xml:space="preserve">
+    <value>RecordLabel</value>
+  </data>
+  <data name="&gt;&gt;RecordLabel.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bNext.Name" xml:space="preserve">
+    <value>bNext</value>
+  </data>
+  <data name="&gt;&gt;bNext.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bLast.Name" xml:space="preserve">
+    <value>bLast</value>
+  </data>
+  <data name="&gt;&gt;bLast.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bRefresh.Name" xml:space="preserve">
+    <value>bRefresh</value>
+  </data>
+  <data name="&gt;&gt;bRefresh.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bDelete.Name" xml:space="preserve">
+    <value>bDelete</value>
+  </data>
+  <data name="&gt;&gt;bDelete.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;Records.Name" xml:space="preserve">
+    <value>Records</value>
+  </data>
+  <data name="&gt;&gt;Records.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bPrint.Name" xml:space="preserve">
+    <value>bPrint</value>
+  </data>
+  <data name="&gt;&gt;bPrint.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bSave.Name" xml:space="preserve">
+    <value>bSave</value>
+  </data>
+  <data name="&gt;&gt;bSave.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bSaveQBE.Name" xml:space="preserve">
+    <value>bSaveQBE</value>
+  </data>
+  <data name="&gt;&gt;bSaveQBE.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bLoadQBE.Name" xml:space="preserve">
+    <value>bLoadQBE</value>
+  </data>
+  <data name="&gt;&gt;bLoadQBE.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;bClose.Name" xml:space="preserve">
+    <value>bClose</value>
+  </data>
+  <data name="&gt;&gt;bClose.Type" xml:space="preserve">
+    <value>Wisej.Web.ToolBarButton, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>ReportManager</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>Wisej.Web.Form, Wisej.Framework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=17bef35e11b84171</value>
+  </data>
+</root>
