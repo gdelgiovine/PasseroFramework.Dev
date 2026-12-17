@@ -130,12 +130,9 @@ namespace Passero.Framework.Base
 
             var aclPath = ResolveFile(configuredAclPath, defaultAclPath, baseDirectory);
             var identityPath = ResolveFile(configuredIdentityPath, defaultIdentityPath, baseDirectory);
-            var verifiedName = authenticatedUserName();
-            var currentPrincipalId = string.IsNullOrWhiteSpace(verifiedName)
-                ? null : "user:" + verifiedName.Trim();
 
             return Create(new JsonSecurityPrincipalProvider(identityPath, authenticatedUserName),
-                aclPath, currentPrincipalId);
+                aclPath, () => ToCurrentUserPrincipalId(authenticatedUserName()));
         }
 
         public static ISecurityService Create(
@@ -147,6 +144,24 @@ namespace Passero.Framework.Base
                 throw new ArgumentNullException(nameof(principalProvider));
             return new AccessControlSecurityService(
                 principalProvider, new JsonAccessControlListProvider(aclFilePath, currentUserPrincipalId));
+        }
+
+        public static ISecurityService Create(
+            ISecurityPrincipalProvider principalProvider,
+            string aclFilePath,
+            Func<string> currentUserPrincipalIdProvider)
+        {
+            if (principalProvider == null)
+                throw new ArgumentNullException(nameof(principalProvider));
+            if (currentUserPrincipalIdProvider == null)
+                throw new ArgumentNullException(nameof(currentUserPrincipalIdProvider));
+            return new AccessControlSecurityService(
+                principalProvider, new JsonAccessControlListProvider(aclFilePath, currentUserPrincipalIdProvider));
+        }
+
+        private static string ToCurrentUserPrincipalId(string userName)
+        {
+            return string.IsNullOrWhiteSpace(userName) ? null : "user:" + userName.Trim();
         }
 
         /// <summary>Resolve a configured or default file from host/runtime roots.</summary>

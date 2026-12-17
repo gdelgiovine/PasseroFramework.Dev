@@ -28,6 +28,92 @@ namespace Passero.Framework
         public string[] PrimaryKeyPropertyNames => _primaryKeyPropertyNames;
 
         /// <summary>
+        /// Indica se i controlli bindati alle proprietà della chiave primaria devono essere
+        /// impostati ReadOnly quando il ViewModel non è in stato AddNew.
+        /// In stato AddNew i controlli della chiave primaria sono sempre modificabili.
+        /// </summary>
+        public bool PrimaryKeyControlsReadOnly { get; set; } = true;
+
+        /// <summary>
+        /// Indica se i controlli bindati alle proprietà della chiave primaria devono essere
+        /// impostati Enabled quando il ViewModel non è in stato AddNew.
+        /// In stato AddNew i controlli della chiave primaria sono sempre abilitati.
+        /// </summary>
+        public bool PrimaryKeyControlsEnabled { get; set; } = true;
+
+        /// <summary>
+        /// Applica lo stato ReadOnly/Enabled ai controlli bindati alle proprietà della chiave
+        /// primaria in funzione dello stato AddNew corrente del ViewModel e delle proprietà
+        /// <see cref="PrimaryKeyControlsReadOnly"/> e <see cref="PrimaryKeyControlsEnabled"/>.
+        /// </summary>
+        /// <returns>Elenco dei controlli modificati.</returns>
+        public IReadOnlyList<Control> ApplyPrimaryKeyControlsState()
+        {
+            var affected = new List<Control>();
+            var pkNames = PrimaryKeyPropertyNames;
+            if (pkNames == null || pkNames.Length == 0)
+                return affected;
+
+            var pkSet = new HashSet<string>(pkNames, StringComparer.OrdinalIgnoreCase);
+            bool readOnly = AddNewState ? false : PrimaryKeyControlsReadOnly;
+            bool enabled = AddNewState ? true : PrimaryKeyControlsEnabled;
+
+            if (mBindingSource != null)
+            {
+                var currencyManager = mBindingSource.CurrencyManager;
+                if (currencyManager != null)
+                {
+                    foreach (Binding binding in currencyManager.Bindings)
+                    {
+                        if (!pkSet.Contains(binding.BindingMemberInfo.BindingField))
+                            continue;
+
+                        ApplyControlState(binding.Control, readOnly, enabled, affected);
+                    }
+                }
+            }
+
+            if (mDataBindingMode == DataBindingMode.Passero)
+            {
+                foreach (var dataBindControl in DataBindControls.Values)
+                {
+                    if (!pkSet.Contains(dataBindControl.ModelPropertyName))
+                        continue;
+
+                    ApplyControlState(dataBindControl.Control, readOnly, enabled, affected);
+                }
+            }
+
+            return affected;
+        }
+
+        private static void ApplyControlState(Control control, bool readOnly, bool enabled, IList<Control> affected)
+        {
+            if (control == null || affected.Contains(control))
+                return;
+
+            var readOnlyProp = control.GetType()
+                .GetProperty("ReadOnly", BindingFlags.Public | BindingFlags.Instance);
+            var enabledProp = control.GetType()
+                .GetProperty("Enabled", BindingFlags.Public | BindingFlags.Instance);
+
+            bool modified = false;
+            if (readOnlyProp != null && readOnlyProp.CanWrite)
+            {
+                readOnlyProp.SetValue(control, readOnly);
+                modified = true;
+            }
+            if (enabledProp != null && enabledProp.CanWrite)
+            {
+                enabledProp.SetValue(control, enabled);
+                modified = true;
+            }
+
+            if (modified)
+                affected.Add(control);
+        }
+
+        /// <summary>
         /// Espone il <see cref="Base.IPasseroDbContext"/> usato per creare il repository interno.
         /// Disponibile solo quando il ViewModel è stato inizializzato tramite
         /// <see cref="ViewModel(Base.IPasseroDbContext, string, string, string)"/>.
@@ -347,6 +433,7 @@ namespace Passero.Framework
             set
             {
                 mBindingSource = value;
+                ApplyPrimaryKeyControlsState();
             }
         }
     }

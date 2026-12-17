@@ -33,6 +33,7 @@
             this.btnLogin = new Wisej.Web.Button();
             this.btnMicrosoft = new Wisej.Web.Button();
             this.btnGoogle = new Wisej.Web.Button();
+            this.btnGuest = new Wisej.Web.Button();
             this.txtPassword = new Wisej.Web.TextBox();
             this.txtUserName = new Wisej.Web.TextBox();
             this.pictureBox1 = new Wisej.Web.PictureBox();
@@ -49,6 +50,7 @@
             this.panel1.Controls.Add(this.btnLogin);
             this.panel1.Controls.Add(this.btnMicrosoft);
             this.panel1.Controls.Add(this.btnGoogle);
+            this.panel1.Controls.Add(this.btnGuest);
             this.panel1.Controls.Add(this.txtPassword);
             this.panel1.Controls.Add(this.txtUserName);
             this.panel1.Controls.Add(this.pictureBox1);
@@ -58,7 +60,7 @@
             this.panel1.Name = "panel1";
             this.panel1.ShowCloseButton = false;
             this.panel1.ShowHeader = true;
-            this.panel1.Size = new System.Drawing.Size(297, 422);
+            this.panel1.Size = new System.Drawing.Size(297, 460);
             this.panel1.TabIndex = 0;
             this.panel1.Text = "Passero Framework Demo (1-4)";
             this.panel1.Visible = false;
@@ -102,6 +104,15 @@
             this.btnGoogle.Text = "Accedi con Google";
             this.btnGoogle.Click += new System.EventHandler(this.btnGoogle_Click);
             // 
+            // btnGuest
+            // 
+            this.btnGuest.Location = new System.Drawing.Point(73, 335);
+            this.btnGuest.Name = "btnGuest";
+            this.btnGuest.Size = new System.Drawing.Size(153, 32);
+            this.btnGuest.TabIndex = 7;
+            this.btnGuest.Text = "Continua come ospite";
+            this.btnGuest.Click += new System.EventHandler(this.btnGuest_Click);
+            // 
             // txtPassword
             // 
             this.txtPassword.Label.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
@@ -135,7 +146,7 @@
             this.pictureBox2.Anchor = ((Wisej.Web.AnchorStyles)(((Wisej.Web.AnchorStyles.Bottom | Wisej.Web.AnchorStyles.Left) 
             | Wisej.Web.AnchorStyles.Right)));
             this.pictureBox2.ImageSource = "Images\\GDGLOGO.jpg";
-            this.pictureBox2.Location = new System.Drawing.Point(121, 348);
+            this.pictureBox2.Location = new System.Drawing.Point(121, 386);
             this.pictureBox2.Name = "pictureBox2";
             this.pictureBox2.Size = new System.Drawing.Size(45, 31);
             this.pictureBox2.SizeMode = Wisej.Web.PictureBoxSizeMode.Zoom;
@@ -163,6 +174,7 @@
         private Wisej.Web.Button btnLogin;
         private Wisej.Web.Button btnMicrosoft;
         private Wisej.Web.Button btnGoogle;
+        private Wisej.Web.Button btnGuest;
         private Wisej.Web.TextBox txtPassword;
         private Wisej.Web.TextBox txtUserName;
         private Wisej.Web.PictureBox pictureBox2;

@@ -576,6 +576,7 @@ namespace Passero.Framework.Base
             lock (_syncRoot)
             {
                 var document = CloneDocument(_document);
+                var hadEnabledAdministrator = HasEnabledAdministrator(document);
                 var existing = document.Users.FirstOrDefault(item =>
                     string.Equals(item.UserName, user.UserName.Trim(), StringComparison.OrdinalIgnoreCase));
                 var roleIds = (user.Roles ?? Array.Empty<string>())
@@ -605,14 +606,14 @@ namespace Passero.Framework.Base
                     copy.Enabled = user.Enabled;
                     copy.Lockout = user.Lockout;
                 }
-                if (existing == null)
-                {
+                if (!copy.IsBuiltIn)
                     AddDistinct(copy.Groups, AuthenticationBuiltinIds.UsersGroup);
+                if (existing == null)
                     document.Users.Add(copy);
-                }
                 else
                     document.Users[document.Users.IndexOf(existing)] = copy;
 
+                EnsureAdministratorRemains(document, hadEnabledAdministrator);
                 CommitDocument(document);
             }
         }
@@ -641,6 +642,7 @@ namespace Passero.Framework.Base
             lock (_syncRoot)
             {
                 var document = CloneDocument(_document);
+                var hadEnabledAdministrator = HasEnabledAdministrator(document);
                 var existing = document.Groups.FirstOrDefault(item =>
                     string.Equals(item.Id, group.Id.Trim(), StringComparison.OrdinalIgnoreCase));
                 var roles = (group.Roles ?? new List<string>())
@@ -660,6 +662,7 @@ namespace Passero.Framework.Base
                     existing.Name = group.Name?.Trim();
                     existing.Roles = roles;
                 }
+                EnsureAdministratorRemains(document, hadEnabledAdministrator);
                 CommitDocument(document);
             }
         }
@@ -693,21 +696,16 @@ namespace Passero.Framework.Base
             lock (_syncRoot)
             {
                 var document = CloneDocument(_document);
+                var hadEnabledAdministrator = HasEnabledAdministrator(document);
                 var user = document.Users.FirstOrDefault(item =>
                     string.Equals(item.UserName, userName.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (user == null)
                     throw new KeyNotFoundException($"User '{userName}' is not present in the identity document.");
                 if (user.IsBuiltIn && string.Equals(user.UserName, AuthenticationBuiltinIds.GuestUser, StringComparison.OrdinalIgnoreCase))
                     enabled = false;
-                if ((!enabled || lockout) && IsAdministrator(user, document))
-                {
-                    var anotherEnabledAdministrator = document.Users.Any(candidate =>
-                        !ReferenceEquals(candidate, user) && candidate.Enabled && !candidate.Lockout && IsAdministrator(candidate, document));
-                    if (!anotherEnabledAdministrator)
-                        throw new InvalidOperationException("At least one enabled, unlocked administrator must remain.");
-                }
                 user.Enabled = enabled;
                 user.Lockout = lockout;
+                EnsureAdministratorRemains(document, hadEnabledAdministrator);
                 CommitDocument(document);
             }
         }
@@ -723,6 +721,17 @@ namespace Passero.Framework.Base
                 return group != null && group.Roles.Any(role =>
                     string.Equals(role, AuthenticationBuiltinIds.AdministratorRole, StringComparison.OrdinalIgnoreCase));
             });
+        }
+
+        private static bool HasEnabledAdministrator(JsonSecurityIdentityDocument document)
+        {
+            return document.Users.Any(user => user.Enabled && !user.Lockout && IsAdministrator(user, document));
+        }
+
+        private static void EnsureAdministratorRemains(JsonSecurityIdentityDocument document, bool hadEnabledAdministrator)
+        {
+            if (hadEnabledAdministrator && !HasEnabledAdministrator(document))
+                throw new InvalidOperationException("At least one enabled, unlocked administrator must remain.");
         }
 
         private static AuthenticationUserInfo ToUserInfo(SecurityUserDefinition user)
@@ -746,6 +755,7 @@ namespace Passero.Framework.Base
             lock (_syncRoot)
             {
                 var document = CloneDocument(_document);
+                var hadEnabledAdministrator = HasEnabledAdministrator(document);
                 var user = document.Users.FirstOrDefault(item =>
                     string.Equals(item.UserName, userName.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (user == null)
@@ -754,6 +764,7 @@ namespace Passero.Framework.Base
                     throw new InvalidOperationException("Builtin users cannot be deleted.");
 
                 document.Users.Remove(user);
+                EnsureAdministratorRemains(document, hadEnabledAdministrator);
                 CommitDocument(document);
                 return true;
             }
@@ -781,7 +792,8 @@ namespace Passero.Framework.Base
                     string.Equals(item.Id, role.Id.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (existing == null)
                 {
-                    var newRole = new SecurityRoleDefinition { Id = role.Id.Trim(), Name = role.Name?.Trim(), IsBuiltIn = role.IsBuiltIn };
+                    // New roles are always user-defined; a caller cannot create an immutable builtin role.
+                    var newRole = new SecurityRoleDefinition { Id = role.Id.Trim(), Name = role.Name?.Trim(), IsBuiltIn = false };
                     document.Roles.Add(newRole);
                 }
                 else
@@ -1050,6 +1062,11 @@ namespace Passero.Framework.Base
                     {
                         ReplaceId(user.Roles, legacy.Id, id);
                     }
+                    foreach (var group in document.Groups.Where(group => group.Roles != null &&
+                        group.Roles.Any(value => string.Equals(value, legacy.Id, StringComparison.OrdinalIgnoreCase))))
+                    {
+                        ReplaceId(group.Roles, legacy.Id, id);
+                    }
                     document.Roles.Remove(legacy);
                 }
             }
@@ -1105,6 +1122,8 @@ namespace Passero.Framework.Base
                     $"user:{user.UserName}",
                     AuthenticationBuiltinIds.AuthenticatedRole
                 };
+                if (IsAdministrator(user, _document))
+                    principalIds.Add(WellKnownPrincipalIds.Administrators);
                 principalIds.AddRange(user.Roles);
                 foreach (var groupId in user.Groups)
                 {
@@ -1128,14 +1147,18 @@ namespace Passero.Framework.Base
             lock (_syncRoot)
             {
                 var document = CloneDocument(_document);
+                var hadEnabledAdministrator = HasEnabledAdministrator(document);
                 var user = document.Users.FirstOrDefault(item =>
                     string.Equals(item.UserName, userName.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (user == null)
                     throw new KeyNotFoundException($"User '{userName}' is not present in the identity document.");
+                if (user.IsBuiltIn)
+                    throw new InvalidOperationException("Builtin user roles are managed by the system.");
                 user.Roles = roleIds.Select(roleId => roleId?.Trim())
                     .Where(roleId => !string.IsNullOrWhiteSpace(roleId))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
+                EnsureAdministratorRemains(document, hadEnabledAdministrator);
                 CommitDocument(document);
             }
         }
@@ -1149,6 +1172,7 @@ namespace Passero.Framework.Base
             lock (_syncRoot)
             {
                 var document = CloneDocument(_document);
+                var hadEnabledAdministrator = HasEnabledAdministrator(document);
                 var user = document.Users.FirstOrDefault(item =>
                     string.Equals(item.UserName, userName.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (user == null)
@@ -1159,6 +1183,9 @@ namespace Passero.Framework.Base
                     .Where(groupId => !string.IsNullOrWhiteSpace(groupId))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
+                // group:users is a system-managed membership enforced on every reload.
+                AddDistinct(user.Groups, AuthenticationBuiltinIds.UsersGroup);
+                EnsureAdministratorRemains(document, hadEnabledAdministrator);
                 CommitDocument(document);
             }
         }
@@ -1331,6 +1358,14 @@ namespace Passero.Framework.Base
         }
     }
 
+    /// <summary>
+    /// Default ACL applied to resources matching <see cref="ResourcePattern"/>.
+    /// All matching defaults are merged (most specific first) and evaluated with
+    /// deny-overrides semantics: a more specific default can add Allow or Deny rules
+    /// but cannot revoke an Allow granted by a broader default, because Allow rules
+    /// are additive. Use <see cref="AccessControlExceptionDefinition"/> to restrict
+    /// a single resource.
+    /// </summary>
     public sealed class AccessControlDefaultDefinition
     {
         public SecurityScope Scope { get; set; }
@@ -1340,6 +1375,11 @@ namespace Passero.Framework.Base
         public List<AccessControlRuleDefinition> Rules { get; set; } = new List<AccessControlRuleDefinition>();
     }
 
+    /// <summary>
+    /// Explicit ACL for a single resource. Rules are merged with any explicit entry
+    /// defined for the same scope/resource and, when <see cref="InheritDefaults"/> is
+    /// true, with the matching defaults; Deny always overrides Allow.
+    /// </summary>
     public sealed class AccessControlExceptionDefinition
     {
         public SecurityScope Scope { get; set; }
@@ -1354,29 +1394,39 @@ namespace Passero.Framework.Base
     public sealed class JsonAccessControlListProvider : IAccessControlListProvider
     {
         private readonly object _syncRoot = new object();
+        private readonly Func<string> _currentUserPrincipalIdProvider;
+        private AccessControlListDocument _document;
         private Dictionary<string, AccessControlList> _accessControlLists;
         private List<AccessControlDefaultDefinition> _defaults;
+        private string _resolvedPrincipalId;
 
         public JsonAccessControlListProvider(string filePath, string currentUserPrincipalId = null)
+            : this(filePath, CreateStaticPrincipalIdProvider(currentUserPrincipalId))
+        {
+        }
+
+        public JsonAccessControlListProvider(string filePath, Func<string> currentUserPrincipalIdProvider)
         {
             if (string.IsNullOrWhiteSpace(filePath))
                 throw new ArgumentException("A JSON file path is required.", nameof(filePath));
 
             FilePath = Path.GetFullPath(filePath);
-            CurrentUserPrincipalId = string.IsNullOrWhiteSpace(currentUserPrincipalId)
-                ? null
-                : currentUserPrincipalId.Trim();
+            _currentUserPrincipalIdProvider = currentUserPrincipalIdProvider ?? (() => null);
             Reload();
         }
 
         public string FilePath { get; }
 
-        public string CurrentUserPrincipalId { get; }
+        public string CurrentUserPrincipalId => NormalizePrincipalId(_currentUserPrincipalIdProvider?.Invoke());
 
         public AccessControlList GetAccessControlList(SecurityScope scope, string resourceId)
         {
             lock (_syncRoot)
             {
+                var principalId = CurrentUserPrincipalId;
+                if (!string.Equals(_resolvedPrincipalId, principalId, StringComparison.Ordinal))
+                    Rebuild(principalId);
+
                 _accessControlLists.TryGetValue(GetKey(scope, resourceId), out var acl);
                 if (acl != null)
                     return acl;
@@ -1390,7 +1440,7 @@ namespace Passero.Framework.Base
 
                 acl = new AccessControlList();
                 foreach (var definition in matchingDefaults)
-                    AddRules(acl, definition.Rules, scope, resourceId, CurrentUserPrincipalId);
+                    AddRules(acl, definition.Rules, scope, resourceId, principalId);
                 return acl;
             }
         }
@@ -1399,12 +1449,33 @@ namespace Passero.Framework.Base
         {
             var json = File.ReadAllText(FilePath);
             var document = JsonConvert.DeserializeObject<AccessControlListDocument>(json, CreateJsonSettings());
-            var accessControlLists = CreateAccessControlLists(document, CurrentUserPrincipalId, out var defaults);
+            var principalId = CurrentUserPrincipalId;
+            var accessControlLists = CreateAccessControlLists(document, principalId, out var defaults);
             lock (_syncRoot)
             {
+                _document = document;
                 _accessControlLists = accessControlLists;
                 _defaults = defaults;
+                _resolvedPrincipalId = principalId;
             }
+        }
+
+        private void Rebuild(string currentUserPrincipalId)
+        {
+            _accessControlLists = CreateAccessControlLists(_document, currentUserPrincipalId, out var defaults);
+            _defaults = defaults;
+            _resolvedPrincipalId = currentUserPrincipalId;
+        }
+
+        private static Func<string> CreateStaticPrincipalIdProvider(string currentUserPrincipalId)
+        {
+            var normalized = NormalizePrincipalId(currentUserPrincipalId);
+            return () => normalized;
+        }
+
+        private static string NormalizePrincipalId(string value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         }
 
         public static AccessControlListDocument FromEntries(IEnumerable<AccessControlEntry> entries)
@@ -1525,7 +1596,9 @@ namespace Passero.Framework.Base
 
             foreach (var exception in document.Exceptions ?? new List<AccessControlExceptionDefinition>())
             {
-                var acl = new AccessControlList();
+                var key = GetKey(exception.Scope, exception.ResourceId);
+                if (!result.TryGetValue(key, out var acl))
+                    acl = new AccessControlList();
                 if (exception.InheritDefaults)
                 {
                     foreach (var definition in (document.Defaults ?? new List<AccessControlDefaultDefinition>())
@@ -1537,7 +1610,7 @@ namespace Passero.Framework.Base
                     }
                 }
                 AddRules(acl, exception.Rules, exception.Scope, exception.ResourceId, currentUserPrincipalId);
-                result[GetKey(exception.Scope, exception.ResourceId)] = acl;
+                result[key] = acl;
             }
 
             defaults = (document.Defaults ?? new List<AccessControlDefaultDefinition>())
@@ -1627,6 +1700,7 @@ namespace Passero.Framework.Base
                     throw new InvalidDataException($"Invalid ACL scope: {definition.Scope}.");
                 if (!Enum.IsDefined(typeof(AccessControlEffect), definition.Effect))
                     throw new InvalidDataException($"Invalid ACL effect: {definition.Effect}.");
+                ValidatePrincipalId(definition.PrincipalId, "ACL entry");
                 definition.ToAccessControlEntry();
             }
 
@@ -1663,6 +1737,7 @@ namespace Passero.Framework.Base
                     throw new InvalidDataException("Each ACL rule must specify PrincipalId or a non-empty PrincipalIds array.");
                 foreach (var principalId in principalIds)
                 {
+                    ValidatePrincipalId(principalId, "ACL rule");
                     new AccessControlEntry(
                         principalId,
                         SecurityScope.Application,
@@ -1671,6 +1746,26 @@ namespace Passero.Framework.Base
                         rule.Effect);
                 }
             }
+        }
+
+        private static readonly string[] PrincipalIdPrefixes = { "user:", "role:", "group:" };
+
+        private static void ValidatePrincipalId(string principalId, string context)
+        {
+            var value = principalId?.Trim();
+            if (string.IsNullOrWhiteSpace(value))
+                throw new InvalidDataException($"{context}: a principal identifier is required.");
+            if (string.Equals(value, "$currentUser", StringComparison.Ordinal))
+                return;
+            if (string.Equals(value, WellKnownPrincipalIds.Everyone, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(value, WellKnownPrincipalIds.Administrators, StringComparison.OrdinalIgnoreCase))
+                return;
+            if (PrincipalIdPrefixes.Any(prefix =>
+                value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && value.Length > prefix.Length))
+                return;
+
+            throw new InvalidDataException(
+                $"{context}: principal identifier '{principalId}' is not valid. Use 'user:', 'role:', 'group:', 'passero:everyone', 'passero:administrators' or '$currentUser'.");
         }
 
         private static string GetKey(SecurityScope scope, string resourceId)

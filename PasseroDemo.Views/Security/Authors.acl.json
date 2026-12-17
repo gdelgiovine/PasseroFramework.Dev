@@ -6,8 +6,7 @@
       "ResourcePattern": "PasseroDemo.Models.Author",
       "Rules": [
         { "PrincipalId": "passero:everyone", "Permissions": "Read", "Effect": "Allow" },
-        { "PrincipalId": "role:authenticated", "Permissions": "FullControl", "Effect": "Allow" },
-        { "PrincipalId": "user:test", "Permissions": "Write", "Effect": "Allow" }
+        { "PrincipalId": "role:authenticated", "Permissions": "FullControl", "Effect": "Allow" }
       ]
     },
     {
@@ -15,8 +14,7 @@
       "ResourcePattern": "PasseroDemo.Models.Author",
       "Rules": [
         { "PrincipalId": "passero:everyone", "Permissions": "Read", "Effect": "Allow" },
-        { "PrincipalId": "role:authenticated", "Permissions": "FullControl", "Effect": "Allow" },
-        { "PrincipalId": "user:test", "Permissions": "Write", "Effect": "Allow" }
+        { "PrincipalId": "role:authenticated", "Permissions": "FullControl", "Effect": "Allow" }
       ]
     },
     {
@@ -24,8 +22,7 @@
       "ResourcePattern": "PasseroDemo.ViewModels.vmAuthor",
       "Rules": [
         { "PrincipalId": "passero:everyone", "Permissions": "Read", "Effect": "Allow" },
-        { "PrincipalId": "role:authenticated", "Permissions": "FullControl", "Effect": "Allow" },
-        { "PrincipalId": "user:test", "Permissions": "Write", "Effect": "Allow" }
+        { "PrincipalId": "role:authenticated", "Permissions": "FullControl", "Effect": "Allow" }
       ]
     },
     {

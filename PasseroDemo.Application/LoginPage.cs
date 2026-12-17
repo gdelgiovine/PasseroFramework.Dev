@@ -77,6 +77,19 @@ namespace PasseroDemo.Application
             }
         }
 
+        private void btnGuest_Click(object sender, EventArgs e)
+        {
+            AuthenticatedSecuritySession.SignOut();
+            Wisej.Web.Application.Session.Remove("PASSERO_AUTHENTICATION_STORE");
+            ConfigurationManager.AddSessionConfigurationKeyValue("General", "CurrentUser", string.Empty);
+            Wisej.Web.Application.Session["ConfigurationManager"] = ConfigurationManager;
+            MainPage mainPage = new MainPage();
+            mainPage.ConfigurationManager = ConfigurationManager;
+            mainPage.SetDesktop();
+            mainPage.Show();
+            this.Dispose();
+        }
+
         private static string ResolveIdentityFilePath()
         {
             var baseDirectory = AppDomain.CurrentDomain.BaseDirectory;

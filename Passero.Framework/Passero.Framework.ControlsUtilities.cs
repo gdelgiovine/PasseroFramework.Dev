@@ -51,28 +51,27 @@ namespace Passero.Framework
         }
 
         /// <summary>
-        /// Imposta ReadOnly=true sui controlli bindati via <see cref="ViewModel{ModelClass}.BindingSource"/>
-        /// alle proprietà che costituiscono la chiave primaria del modello
-        /// <typeparamref name="ModelClass"/> ricavato dal ViewModel.
-        /// Funziona scorrendo i <see cref="Binding"/> del <see cref="BindingSource.CurrencyManager"/>
-        /// e confrontando <see cref="Binding.BindingMemberInfo.BindingField"/> con i nomi
-        /// delle proprietà marcate [Key] o [ExplicitKey] nel modello.
-        /// La sola lettura viene applicata solo quando il ViewModel non è in stato AddNew.
+        /// Imposta ReadOnly=true sui controlli bindati alle proprietà della chiave primaria
+        /// configurando le proprietà <see cref="ViewModel{ModelClass}.PrimaryKeyControlsReadOnly"/>
+        /// e <see cref="ViewModel{ModelClass}.PrimaryKeyControlsEnabled"/> del ViewModel.
+        /// Lo stato viene poi gestito automaticamente dal ViewModel al variare di AddNewState:
+        /// in AddNew i controlli PK sono sempre modificabili, altrimenti valgono le proprietà.
         /// </summary>
         /// <typeparam name="ModelClass">Tipo del modello gestito dal ViewModel.</typeparam>
         /// <param name="viewModel">ViewModel da cui ricavare modello e BindingSource.</param>
+        /// <param name="enabled">Valore di Enabled per i controlli PK fuori dallo stato AddNew.</param>
         /// <returns>Elenco dei controlli modificati.</returns>
         public static IReadOnlyList<Control> SetPrimaryKeyControlsReadOnly<ModelClass>(
             ViewModel<ModelClass> viewModel, bool enabled = true)
             where ModelClass : class
         {
-            return SetPrimaryKeyControls(viewModel,true,enabled );
+            return SetPrimaryKeyControls(viewModel, true, enabled);
         }
 
         /// <summary>
-        /// Imposta ReadOnly=false sui controlli bindati via <see cref="ViewModel{ModelClass}.BindingSource"/>
-        /// alle proprietà che costituiscono la chiave primaria del modello
-        /// <typeparamref name="ModelClass"/> ricavato dal ViewModel.
+        /// Imposta ReadOnly=false sui controlli bindati alle proprietà della chiave primaria
+        /// configurando le proprietà <see cref="ViewModel{ModelClass}.PrimaryKeyControlsReadOnly"/>
+        /// e <see cref="ViewModel{ModelClass}.PrimaryKeyControlsEnabled"/> del ViewModel.
         /// </summary>
         /// <typeparam name="ModelClass">Tipo del modello gestito dal ViewModel.</typeparam>
         /// <param name="viewModel">ViewModel da cui ricavare modello e BindingSource.</param>
@@ -81,7 +80,7 @@ namespace Passero.Framework
             ViewModel<ModelClass> viewModel)
             where ModelClass : class
         {
-            return SetPrimaryKeyControls(viewModel, false,true);
+            return SetPrimaryKeyControls(viewModel, false, true);
         }
 
         public static IReadOnlyList<Control> SetPrimaryKeyControls<ModelClass>(
@@ -90,78 +89,12 @@ namespace Passero.Framework
             bool enabled = true)
             where ModelClass : class
         {
-            var affected = new List<Control>();
-
             if (viewModel == null)
-                return affected;
+                return new List<Control>();
 
-            // Modello e BindingSource vengono ricavati dal ViewModel
-
-            var bindingSource = viewModel.BindingSource;
-
-            if (bindingSource == null)
-                return affected;
-
-            // In stato AddNew la chiave primaria deve essere editabile
-            readOnly = readOnly && !viewModel.AddNewState;
-
-            // Composizione della chiave primaria del Model del ViewModel:
-            // tutte le proprietà marcate [Key] / [ExplicitKey] (Dapper.Contrib)
-            // o [Key] (DataAnnotations); per le chiavi composte vengono restituite tutte.
-            
-            var pkNames = viewModel.PrimaryKeyPropertyNames
-            
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            if (pkNames.Count == 0)
-                return affected;
-
-            var currencyManager = bindingSource.CurrencyManager;
-            if (currencyManager == null)
-                return affected;
-
-            foreach (Binding binding in currencyManager.Bindings)
-            {
-                // BindingMemberInfo.BindingField è il nome della proprietà del modello
-                var fieldName = binding.BindingMemberInfo.BindingField;
-                if (!pkNames.Contains(fieldName))
-                    continue;
-
-                var control = binding.Control;
-                if (control == null)
-                    continue;
-
-                // Imposta ReadOnly tramite reflection per supportare qualsiasi
-                // tipo di controllo (TextBox, DateTimePicker, ComboBox, ecc.)
-                var readOnlyProp = control.GetType()
-                    .GetProperty("ReadOnly", BindingFlags.Public | BindingFlags.Instance);
-
-                var EnabledProp = control.GetType()
-                    .GetProperty("Enabled", BindingFlags.Public | BindingFlags.Instance);
-                //var backColorProp = control.GetType()
-                //   .GetProperty("BackColor", BindingFlags.Public | BindingFlags.Instance);
-                //var foreColorProp = control.GetType()
-                //   .GetProperty("ForeColor", BindingFlags.Public | BindingFlags.Instance);
-
-                if (readOnlyProp != null && readOnlyProp.CanWrite)
-                {
-                    readOnlyProp.SetValue(control, readOnly);
-                    EnabledProp?.SetValue(control, enabled);
-                    //if (backColorProp != null && backColorProp.CanWrite)
-                    //{
-                    //    backColorProp.SetValue(control, BackColor);
-                    //}
-                    //if (foreColorProp != null && foreColorProp.CanWrite)
-                    //{
-                    //    foreColorProp.SetValue(control, ForeColor);
-                    //}
-                    affected.Add(control);
-                }
-
-
-            }
-
-            return affected;
+            viewModel.PrimaryKeyControlsReadOnly = readOnly;
+            viewModel.PrimaryKeyControlsEnabled = enabled;
+            return viewModel.ApplyPrimaryKeyControlsState();
         }
 
         public static IReadOnlyList<Control> ApplyPropertySecurityToBoundControls(
@@ -169,7 +102,8 @@ namespace Passero.Framework
             BindingSource bindingSource,
             Type modelType,
             ISecurityService securityService,
-            bool canWriteModel = true)
+            bool canWriteModel = true,
+            AccessPermission writePermission = AccessPermission.Write)
         {
             var affected = new List<Control>();
             if (root == null || bindingSource == null || modelType == null || securityService == null)
@@ -181,6 +115,7 @@ namespace Passero.Framework
                 modelType,
                 securityService,
                 canWriteModel,
+                writePermission,
                 affected);
             return affected;
         }
@@ -191,6 +126,7 @@ namespace Passero.Framework
             Type modelType,
             ISecurityService securityService,
             bool canWriteModel,
+            AccessPermission writePermission,
             IList<Control> affected)
         {
             foreach (Control control in root.Controls)
@@ -211,7 +147,7 @@ namespace Passero.Framework
                         bool canWrite = canWriteModel && (!securityService.IsEnabled || securityService.IsAllowed(
                             SecurityScope.Property,
                             resourceId,
-                            AccessPermission.Write));
+                            writePermission));
 
                         control.Visible = canRead;
 
@@ -241,6 +177,7 @@ namespace Passero.Framework
                     modelType,
                     securityService,
                     canWriteModel,
+                    writePermission,
                     affected);
             }
         }

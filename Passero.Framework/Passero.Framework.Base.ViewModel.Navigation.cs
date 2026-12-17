@@ -63,15 +63,28 @@ namespace Passero.Framework
 
             mCurrentModelItemIndex = Repository.CurrentModelItemIndex;
             mAddNewCurrentModelItemIndex = Repository.AddNewCurrentModelItemIndex;
-            mAddNewState = Repository.AddNewState;
+
+            bool addNewState = Repository.AddNewState;
+            if (mAddNewState != addNewState)
+            {
+                mAddNewState = addNewState;
+                NotifyPropertyChanged(nameof(AddNewState));
+                ApplyPrimaryKeyControlsState();
+            }
         }
 
         private void SetAddNewState(bool value, bool syncRepository = true)
         {
+            bool changed = mAddNewState != value;
             mAddNewState = value;
             if (syncRepository)
             {
                 SyncAddNewStateWithRepository();
+            }
+            if (changed)
+            {
+                NotifyPropertyChanged(nameof(AddNewState));
+                ApplyPrimaryKeyControlsState();
             }
         }
 

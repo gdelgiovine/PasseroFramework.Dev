@@ -68,6 +68,11 @@ namespace PasseroDemo.Views
             vmAuthor.DataBindingMode = Passero.Framework.DataBindingMode.BindingSource;
             vmAuthor.BindingSource = this.bsAuthors;
 
+            // Stato dei controlli PK gestito automaticamente dal ViewModel in base ad AddNewState:
+            // in AddNew modificabili, altrimenti ReadOnly/Enabled secondo queste property.
+            vmAuthor.PrimaryKeyControlsReadOnly = true;
+            vmAuthor.PrimaryKeyControlsEnabled = false;
+
             //vmAuthor .UseUpdateEx= true;    
 
             this.Accelerators = this.dataNavigator1.GetAccelerators();
@@ -76,9 +81,6 @@ namespace PasseroDemo.Views
             this.dataNavigator1.SetActiveViewModel(this.vmAuthor);
             this.dataNavigator1.Init(true);
             ModelSecurityViewBinder.Apply(dataNavigator1, this, bsAuthors, _securityPolicy);
-
-            // Applicata dopo il binder di sicurezza, che altrimenti riscrive ReadOnly in base ai permessi di scrittura
-            ControlsUtilities.SetPrimaryKeyControlsReadOnly(vmAuthor,false);
 
             //this._dbContext.DiscardChanges(vmAuthor)    ;
 
@@ -287,19 +289,11 @@ namespace PasseroDemo.Views
         private void dataNavigator1_eAddNewRequest(ref bool Cancel)
         {
             Cancel = Cancel || !_securityPolicy.Can(AccessPermission.Insert);
-            if (Cancel)
-            {
-                return;
-            }
-
-            // Versione generica — tipo e BindingSource ricavati dal ViewModel
-            ControlsUtilities.SetPrimaryKeyControlsReadWrite(vmAuthor);
-
         }
 
         private void dataNavigator1_eAddNewCompleted()
         {
-            ControlsUtilities.SetPrimaryKeyControlsReadOnly(vmAuthor);
+            // Lo stato dei controlli PK viene gestito automaticamente dal ViewModel al variare di AddNewState
         }
 
         private void serialBarcodeReader1_OnBarcodeScanned(object sender, SerialBarcodeReader.BarcodeScannedEventArgs e)
