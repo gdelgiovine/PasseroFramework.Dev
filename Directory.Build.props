@@ -5,11 +5,10 @@
 	  <TargetFrameworks>net48;net481;net8.0;net9.0;net10.0</TargetFrameworks>
       <Solution_PasseroVersion>1.0.0</Solution_PasseroVersion>
       <Solution_WisejNETFamily>Wisej-4</Solution_WisejNETFamily>
-	  <Solution_WisejNETVersion>4.1.7</Solution_WisejNETVersion>
-      <Solution_WisejNETVersionBase>4.1.7</Solution_WisejNETVersionBase>
-	  <Solution_WisejNETVersionExtensions>4.1.7</Solution_WisejNETVersionExtensions>
+	  <Solution_WisejNETVersion>4.1.9.1</Solution_WisejNETVersion>
+      <Solution_WisejNETVersionBase>4.1.9.1</Solution_WisejNETVersionBase>
+	  <Solution_WisejNETVersionExtensions>4.1.9</Solution_WisejNETVersionExtensions>
       <Solution_WisejNETVersionFlat>$(Solution_WisejNETVersion.Replace('.', ''))</Solution_WisejNETVersionFlat>
-	  <Solution_DapperVersion>2.1.89</Solution_DapperVersion>
 	  <Solution_CompleteVersion>$(Solution_PasseroVersion).$(Solution_WisejNETVersionFlat)</Solution_CompleteVersion>
       <Solution_Version>$(Solution_CompleteVersion)</Solution_Version>
       <Solution_Authors>Gabriele Del Giovine</Solution_Authors>
@@ -31,10 +30,11 @@
        to projects where they are not required. Existing Solution_* naming preserved. -->
   <PropertyGroup>
     <!-- Data and serialization -->
+    <Solution_DapperVersion>2.1.100</Solution_DapperVersion>
     <Solution_DapperColumnMapperVersion>1.3.0</Solution_DapperColumnMapperVersion>
     <Solution_DapperContribVersion>2.0.78</Solution_DapperContribVersion>
     <Solution_MicrosoftDataSqlClientVersion>7.1.1</Solution_MicrosoftDataSqlClientVersion>
-    <Solution_MiniExcelVersion>1.46.0</Solution_MiniExcelVersion>
+    <Solution_MiniExcelVersion>1.47.1</Solution_MiniExcelVersion>
     <Solution_NewtonsoftJsonVersion>13.0.4</Solution_NewtonsoftJsonVersion>
     <Solution_MicrosoftVisualBasicVersion>10.3.0</Solution_MicrosoftVisualBasicVersion>
     <Solution_SystemLinqVersion>4.3.0</Solution_SystemLinqVersion>
@@ -46,7 +46,7 @@
     <Solution_RoslynModernVersion>4.8.0</Solution_RoslynModernVersion>
     <Solution_RoslynNet10Version>5.0.0</Solution_RoslynNet10Version>
     <Solution_ReportViewerCoreVersion>15.1.33</Solution_ReportViewerCoreVersion>
-    <Solution_ReportViewerCoreTesterVersion>15.1.21</Solution_ReportViewerCoreTesterVersion>
+    <Solution_ReportViewerCoreTesterVersion>15.1.33</Solution_ReportViewerCoreTesterVersion>
     <Solution_MicrosoftSqlServerTypesNet48Version>14.0.1016.290</Solution_MicrosoftSqlServerTypesNet48Version>
     <Solution_MicrosoftSqlServerTypesModernVersion>170.1000.7</Solution_MicrosoftSqlServerTypesModernVersion>
 

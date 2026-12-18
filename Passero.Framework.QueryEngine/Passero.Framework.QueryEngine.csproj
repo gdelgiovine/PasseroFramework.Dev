@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Dapper" Version="$(Solution_DapperVersion)" />
-    <PackageReference Include="Dapper.SqlBuilder" Version="2.1.89" />
+    <PackageReference Include="Dapper.SqlBuilder" Version="$(Solution_DapperVersion)" />
     <PackageReference Include="SqlKata" Version="2.4.0" />
   </ItemGroup>
 
