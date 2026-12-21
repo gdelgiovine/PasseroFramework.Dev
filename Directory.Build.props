@@ -58,14 +58,14 @@
     <Solution_AspNetCoreWebUtilitiesVersion>2.3.14</Solution_AspNetCoreWebUtilitiesVersion>
     <Solution_SystemSecurityCryptographyXmlVersion>10.0.14</Solution_SystemSecurityCryptographyXmlVersion>
     <Solution_SystemResourcesExtensionsVersion>10.0.14</Solution_SystemResourcesExtensionsVersion>
-    <Solution_OpenIdConnectNet8Version>8.0.18</Solution_OpenIdConnectNet8Version>
-    <Solution_OpenIdConnectNet9Version>9.0.18</Solution_OpenIdConnectNet9Version>
+    <Solution_OpenIdConnectNet8Version>8.0.33</Solution_OpenIdConnectNet8Version>
+    <Solution_OpenIdConnectNet9Version>9.0.23</Solution_OpenIdConnectNet9Version>
     <Solution_OpenIdConnectNet10Version>10.0.0</Solution_OpenIdConnectNet10Version>
 
     <!-- ORM packages with coordinated versions per TFM -->
     <Solution_EntityFramework6Version>6.5.2</Solution_EntityFramework6Version>
     <Solution_EntityFrameworkCoreNet8Version>8.0.33</Solution_EntityFrameworkCoreNet8Version>
-    <Solution_EntityFrameworkCoreNet9Version>9.0.22</Solution_EntityFrameworkCoreNet9Version>
+    <Solution_EntityFrameworkCoreNet9Version>9.0.23</Solution_EntityFrameworkCoreNet9Version>
     <Solution_EntityFrameworkCoreNet10Version>10.0.14</Solution_EntityFrameworkCoreNet10Version>
 
     <!-- Database-specific providers present more than once across TFMs -->
